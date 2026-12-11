@@ -5,13 +5,21 @@
     "spacing_m": 2000.0
   },
   "sites": {
-    "aarhus_geothermal": {
-      "lon": 10.180000006217941,
-      "lat": 56.17000000290881
+    "Aarhus geothermal": {
+      "lon": 10.186,
+      "lat": 56.203
     },
-    "thorning_co2": {
-      "lon": 9.400000006441422,
-      "lat": 56.29000000297117
+    "Gassum": {
+      "lon": 10.02368,
+      "lat": 56.55924
+    },
+    "Thorning": {
+      "lon": 9.43471,
+      "lat": 56.27519
+    },
+    "Voldum": {
+      "lon": 10.27849,
+      "lat": 56.35922
     }
   }
 }

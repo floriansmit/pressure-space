@@ -13,7 +13,7 @@ import numpy as np
 from build_deck import build_deck
 from lhs_experiment import DEFAULT_CONFIG, lhs
 
-ROOT = Path('opm/lhs-project-iter2-buffer')
+ROOT = Path('opm/lhs-project-iter2-three-site-v2')
 # Illustrative ranges, not fitted probability distributions.
 RANGES = {
     **{k: (v['min'], (v['min'] * v['max']) ** .5 if v['scale'] == 'log' else (v['min'] + v['max']) / 2, v['max'])
@@ -40,6 +40,7 @@ def deck(name, parameters):
     text = build_deck(name, p['rate_mt_yr'], 60, injection_years=int(p['injection_years']),
                       include_aarhus_geothermal=True,
                       include_thorning_co2=True,
+                      include_voldum_co2=True,
                       thorning_rate_mt_yr=1.0,
                       **{k: p[k] for k in accepted})
     # Use native gas/water CO2STORE inputs, omitting ignored compositional records.

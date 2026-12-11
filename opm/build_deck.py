@@ -158,6 +158,8 @@ def build_deck(
     include_aarhus_geothermal: bool = False,
     include_thorning_co2: bool = False,
     thorning_rate_mt_yr: float = 1.0,
+    include_voldum_co2: bool = False,
+    voldum_rate_mt_yr: float = 1.0,
 ) -> str:
     if not 0 < vertical_to_horizontal_perm_ratio <= 1:
         raise ValueError('vertical_to_horizontal_perm_ratio must be in (0, 1]')
@@ -189,12 +191,14 @@ def build_deck(
     beta_rate = beta_rate_mt_yr * 1.0e9 / 1.87 / 365.25
     zeta_rate = zeta_rate_mt_yr * 1.0e9 / 1.87 / 365.25
     thorning_rate = thorning_rate_mt_yr * 1.0e9 / 1.87 / 365.25
+    voldum_rate = voldum_rate_mt_yr * 1.0e9 / 1.87 / 365.25
     fault_multiplier = {"open": 1.0, "semi-open": 0.05, "closed": 0.0001}[fault_state]
     alpha_i, alpha_j = cells["alpha"]
     beta_i, beta_j = cells["beta"]
     zeta_i, zeta_j = cells["zeta"]
     aarhus_i, aarhus_j = named_site_cell("Aarhus geothermal")
     thorning_i, thorning_j = named_site_cell("Thorning")
+    voldum_i, voldum_j = named_site_cell("Voldum")
     aarhus_inj_i, aarhus_inj_j = min(nx, aarhus_i + 1), aarhus_j
     min_depth = min(top)
     max_depth = max(value + thickness for value, thickness in zip(top, gross))
@@ -218,6 +222,8 @@ def build_deck(
         shut_lines.append("INJ3 GAS SHUT RATE 0 1* 285 /")
     if include_thorning_co2:
         shut_lines.append("THORNING GAS SHUT RATE 0 1* 285 /")
+    if include_voldum_co2:
+        shut_lines.append("VOLDUM GAS SHUT RATE 0 1* 285 /")
     shut_schedule = ""
     if injection_years < years:
         shut_schedule = f"""WCONINJE
@@ -231,6 +237,10 @@ TSTEP
     thorning_compdat = f"THORNING {thorning_i} {thorning_j} 1 {nz} OPEN 2* 0.3 /" if include_thorning_co2 else ""
     thorning_winjgas = "THORNING STREAM CO2STREAM /" if include_thorning_co2 else ""
     thorning_wconinje = f"THORNING GAS OPEN RATE {round(thorning_rate)} 1* 285 /" if include_thorning_co2 else ""
+    voldum_welspec = f"VOLDUM 'STORAGE' {voldum_i} {voldum_j} 1* GAS /" if include_voldum_co2 else ""
+    voldum_compdat = f"VOLDUM {voldum_i} {voldum_j} 1 {nz} OPEN 2* 0.3 /" if include_voldum_co2 else ""
+    voldum_winjgas = "VOLDUM STREAM CO2STREAM /" if include_voldum_co2 else ""
+    voldum_wconinje = f"VOLDUM GAS OPEN RATE {round(voldum_rate)} 1* 285 /" if include_voldum_co2 else ""
     aarhus_welspec = f"AARP 'AARHUS' {aarhus_i} {aarhus_j} 1* WATER /\nAARI 'AARHUS' {aarhus_inj_i} {aarhus_inj_j} 1* WATER /" if include_aarhus_geothermal else ""
     aarhus_compdat = f"AARP {aarhus_i} {aarhus_j} 1 {nz} OPEN 2* 0.3 /\nAARI {aarhus_inj_i} {aarhus_inj_j} 1 {nz} OPEN 2* 0.3 /" if include_aarhus_geothermal else ""
     aarhus_injections = "AARI WATER OPEN RATE 2400 1* 350 /" if include_aarhus_geothermal else ""
@@ -343,6 +353,7 @@ INJ1 'STORAGE' {alpha_i} {alpha_j} 1* GAS /
 {beta_welspec}
 {zeta_welspec}
 {thorning_welspec}
+{voldum_welspec}
 {aarhus_welspec}
 /
 COMPDAT
@@ -350,6 +361,7 @@ INJ1 {alpha_i} {alpha_j} 1 {nz} OPEN 2* 0.3 /
 {beta_compdat}
 {zeta_compdat}
 {thorning_compdat}
+{voldum_compdat}
 {aarhus_compdat}
 /
 WINJGAS
@@ -357,12 +369,14 @@ INJ1 STREAM CO2STREAM /
 {beta_winjgas}
 {zeta_winjgas}
 {thorning_winjgas}
+{voldum_winjgas}
 /
 WCONINJE
 INJ1 GAS OPEN RATE {round(surface_rate)} 1* 285 /
 {beta_wconinje}
 {zeta_wconinje}
 {thorning_wconinje}
+{voldum_wconinje}
 {aarhus_injections}
 /
 {aarhus_initial}

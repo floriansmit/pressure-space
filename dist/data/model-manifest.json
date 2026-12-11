@@ -333,8 +333,10 @@
     ],
     "operations": [
       "Gassum CO2",
-      "Aarhus geothermal doublet",
-      "Thorning CO2 screening proxy"
+      "Thorning CO2",
+      "Voldum CO2",
+      "Aarhus geothermal Skejby doublet",
+      "Aarhus three-facility district-heating network"
     ]
   }
 }

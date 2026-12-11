@@ -23,9 +23,12 @@ def main() -> None:
     extended["operations"] = {
         "gassum_co2": {"well": "INJ1", "rate_mt_yr": 1.0},
         "thorning_co2": {"well": "THORNING", "rate_mt_yr": 1.0, "status": "screening proxy"},
+        "voldum_co2": {"well": "VOLDUM", "rate_mt_yr": 1.0, "status": "downflank screening proxy"},
         "aarhus_geothermal": {
             "producer": "AARP", "injector": "AARI", "rate_m3_day": 2400,
-            "description": "single simplified water doublet; no thermal breakthrough model",
+            "description": "Skejby doublet representing the northern Aarhus Innargi/Kredsløb system; no thermal breakthrough model",
+            "network_sites": ["Skejby", "Aarhus north", "Aarhus south"],
+            "network_status": "three-facility city network represented by one simulated doublet",
         },
     }
     geology = json.loads((ROOT / "opm" / "data" / "gassum-geological-grid.json").read_text(encoding="utf-8"))
@@ -42,8 +45,8 @@ def main() -> None:
     }
     extended["limitations"] = [
         "Area C iter-2 2 km screening grid; not a history-matched or permit-ready model.",
-        "Aarhus geothermal is represented by one simplified water doublet (2400 m3/day).",
-        "Thorning is an explicit CO2 injection screening proxy; nearest ordered horizon sample is 7.3 km away.",
+        "Aarhus geothermal represents the Innargi/Kredsløb northern Skejby system; the wider three-facility city network is metadata only.",
+        "Gassum, Thorning and Voldum are explicit downflank CO2 injection screening placements; plume migration and capillary trapping remain simplified.",
         "Karlebo is mapped from the supplied Area C iter-2 horizon; Fjerritslev is the top seal.",
         "The pressure response is from the 95-case OPM run set; geothermal water and Thorning CO2 are included in every deck.",
     ]
@@ -64,7 +67,7 @@ def main() -> None:
     manifest["expanded_sensitivity"] = {
         "cases": 95, "joint_lhs_cases": 60, "paired_cases": 35,
         "grid": [geology["nx"], geology["ny"], geology["nz"]],
-        "operations": ["Gassum CO2", "Aarhus geothermal doublet", "Thorning CO2 screening proxy"],
+        "operations": ["Gassum CO2", "Thorning CO2", "Voldum CO2", "Aarhus geothermal Skejby doublet", "Aarhus three-facility district-heating network"],
     }
     manifest["limitations"] = list(dict.fromkeys(manifest.get("limitations", []) + [
         "Thorning is promoted as a screening proxy beyond the conservative horizon source-support radius.",
