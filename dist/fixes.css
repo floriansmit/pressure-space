@@ -1,0 +1,4 @@
+.storage-dot,.geothermal-dot{width:6px;height:6px}
+.project-marker.storage circle,.project-marker.geothermal circle{stroke-width:1.5}
+.project-marker text{font-size:10px}
+.chart-limit{stroke:var(--red);stroke-width:1.8;stroke-dasharray:6 4;stroke-linecap:round;opacity:.98;vector-effect:non-scaling-stroke}

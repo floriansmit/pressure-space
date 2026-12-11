@@ -4,9 +4,13 @@ import json
 import re
 from pathlib import Path
 import numpy as np
-from opm.io.ecl import ERst, ESmry
+try:
+    from opm.io.ecl import ERst, ESmry
+except ModuleNotFoundError:
+    from resdata.resfile import ResdataFile as ERst
+    from resdata.summary import Summary as ESmry
 
-ROOT=Path('opm/lhs-project-cropped-buffer')
+ROOT=Path('opm/lhs-project-iter2-buffer')
 OUT=Path('dist/data/sensitivity-pressure.json')
 YEARS=[1,5,10,15,20,25,30,35,40,45,50,55,60]
 
@@ -34,15 +38,16 @@ def main():
             if values.size!=active.sum():raise ValueError(name+' active count')
             full=np.zeros(active.size);full[active]=values
             return full.reshape(nz,ny*nx)
-        initial=expand(rst['PRESSURE',0])
-        pressure=np.stack([(expand(rst['PRESSURE',year])-initial).mean(axis=0)[indices] for year in YEARS])
+        get_pressure=lambda report: rst.iget_named_kw('PRESSURE', report)
+        initial=expand(get_pressure(0))
+        pressure=np.stack([(expand(get_pressure(year))-initial).mean(axis=0)[indices] for year in YEARS])
         if case['group']=='expanded_lhs':samples.append(pressure)
         else:paired.append(dict(run_id=name,parameter=case['parameter'],level=case['level'],parameters=case['parameters'],pressure=pressure.T.round(5).tolist()))
         summary=ESmry(str(folder/'output'/(name+'.SMSPEC')))
         injection={}
         for key in summary.keys():
             if key.startswith('WGIT:'):
-                values=np.asarray(summary[key]);injection[key]=float(values[-1])
+                values=np.asarray([node.value for node in summary[key]],dtype=float);injection[key]=float(values[-1])
         if not injection or max(injection.values())<=0:raise ValueError(name+' no actual gas injection')
         density=re.search(r'The surface density of CO2 is ([0-9.]+)',(folder/'flow.log').read_text())
         if not density:raise ValueError(name+' missing CO2 surface density')

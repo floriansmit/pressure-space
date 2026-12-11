@@ -28,10 +28,11 @@ def main() -> None:
             "description": "single simplified water doublet; no thermal breakthrough model",
         },
     }
+    geology = json.loads((ROOT / "opm" / "data" / "gassum-geological-grid.json").read_text(encoding="utf-8"))
     extended["grid_extent"] = {
-        "grid_shape": [18, 19, 6],
-        "longitude": [9.199408, 10.597492],
-        "latitude": [56.045933, 56.864257],
+        "grid_shape": [geology["nx"], geology["ny"], geology["nz"]],
+        "longitude": [min(geology["longitude"]), max(geology["longitude"])],
+        "latitude": [min(geology["latitude"]), max(geology["latitude"])],
         "buffer_sites": ["Aarhus geothermal", "Thorning CO2 screening proxy"],
     }
     extended["sensitivity"] = {
@@ -40,10 +41,10 @@ def main() -> None:
         "methodology": result["methodology"], "unresolved": result["unresolved"],
     }
     extended["limitations"] = [
-        "Area C 5 km screening grid; not a history-matched or permit-ready model.",
+        "Area C iter-2 2 km screening grid; not a history-matched or permit-ready model.",
         "Aarhus geothermal is represented by one simplified water doublet (2400 m3/day).",
         "Thorning is an explicit CO2 injection screening proxy; nearest ordered horizon sample is 7.3 km away.",
-        "The Bunter dashboard extension is a nearest-neighbour property proxy because no larger Bunter horizon was supplied.",
+        "Karlebo is mapped from the supplied Area C iter-2 horizon; Fjerritslev is the top seal.",
         "The pressure response is from the 95-case OPM run set; geothermal water and Thorning CO2 are included in every deck.",
     ]
     for index, reservoir in enumerate(model["reservoirs"]):
@@ -52,8 +53,8 @@ def main() -> None:
             break
     else:
         model["reservoirs"].insert(0, extended)
-    model["model_version"] = "pressure-space-opm-extended-buffer-0.14.0"
-    model["source_model_version"] = "Area C Gassum/Vinding horizons with Aarhus–Thorning buffer"
+    model["model_version"] = "pressure-space-opm-iter2-buffer-0.15.0"
+    model["source_model_version"] = "Area C iter-2 Gassum/Karlebo/Vinding horizons with Fjerritslev top seal and Aarhus–Thorning buffer"
     model["ensemble_size"] = 60
     MODEL.write_text(json.dumps(model, separators=(",", ":")), encoding="utf-8")
 
@@ -62,12 +63,12 @@ def main() -> None:
     manifest["source_model_version"] = model["source_model_version"]
     manifest["expanded_sensitivity"] = {
         "cases": 95, "joint_lhs_cases": 60, "paired_cases": 35,
-        "grid": [72, 59, 6],
+        "grid": [geology["nx"], geology["ny"], geology["nz"]],
         "operations": ["Gassum CO2", "Aarhus geothermal doublet", "Thorning CO2 screening proxy"],
     }
     manifest["limitations"] = list(dict.fromkeys(manifest.get("limitations", []) + [
         "Thorning is promoted as a screening proxy beyond the conservative horizon source-support radius.",
-        "No larger Bunter horizon was supplied; Bunter extension uses nearest-neighbour screening properties.",
+        "Karlebo uses the supplied Area C iter-2 horizon and Fjerritslev is treated as top seal.",
     ]))
     MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"model_version": model["model_version"], "gassum_points": len(extended["points"]),

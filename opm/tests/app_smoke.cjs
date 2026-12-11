@@ -26,7 +26,7 @@ for(const script of ['app.js','sensitivity.js','economics.js'])vm.runInContext(f
   // Fetch chains and async populate wrappers finish in microtasks.
   await new Promise(resolve=>setTimeout(resolve,50));
   const state=vm.runInContext('state',context);
-  assert.deepEqual(state.model.reservoirs.map(r=>r.id),['gassum','bunter_sandstone']);
+  assert.deepEqual(state.model.reservoirs.map(r=>r.id),['gassum','karlebo']);
   assert.equal(state.reservoir.id,'gassum','Expanded Gassum sensitivity should be the default dataset');
   assert.equal(state.reservoir.is_sensitivity,true);
   assert.equal(vm.runInContext('sensitivityState.data.paired.length',context),35);
@@ -34,10 +34,10 @@ for(const script of ['app.js','sensitivity.js','economics.js'])vm.runInContext(f
   assert.match(nodes.get('econStored').textContent,/Mt/);
   assert.match(nodes.get('econProfit').textContent,/€/);
   for(const year of [0,1,12,20,45,60])assert(Number.isFinite(context.pressureAt(state.reservoir.points[Math.min(100,state.reservoir.points.length-1)],year)));
-  context.selectReservoir('bunter_sandstone');
-  assert.equal(state.reservoir.id,'bunter_sandstone');
+  context.selectReservoir('karlebo');
+  assert.equal(state.reservoir.id,'karlebo');
   assert.match(nodes.get('econCapex').textContent,/€/);
   context.selectReservoir('gassum');
   assert.equal(state.reservoir.id,'gassum');
-  console.log('PASS: two-reservoir bootstrap, merged Gassum sensitivity, paired cases and Bunter transition');
+  console.log('PASS: two-reservoir bootstrap, merged Gassum sensitivity, paired cases and Karlebo transition');
 })().catch(error=>{console.error(error);process.exitCode=1});

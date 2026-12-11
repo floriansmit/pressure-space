@@ -1,7 +1,7 @@
 {
   "schema_version": "1.2.0",
   "model_id": "pressure-space-gassum-screening",
-  "model_version": "pressure-space-opm-extended-buffer-0.14.0",
+  "model_version": "pressure-space-opm-iter2-buffer-0.15.0",
   "simulator": {
     "name": "OPM Flow",
     "version": "2026.04",
@@ -309,7 +309,8 @@
     "Only the five published injection durations are available; the interface does not interpolate between shut-in schedules.",
     "Project-rate and multi-project controls still use unit-response scaling/superposition rather than a new nonlinear OPM run for every combination.",
     "Thorning is promoted as a screening proxy beyond the conservative horizon source-support radius.",
-    "No larger Bunter horizon was supplied; Bunter extension uses nearest-neighbour screening properties."
+    "No larger Bunter horizon was supplied; Bunter extension uses nearest-neighbour screening properties.",
+    "Karlebo uses the supplied Area C iter-2 horizon and Fjerritslev is treated as top seal."
   ],
   "artifacts": {
     "geological_grid": "../../opm/data/gassum-geological-grid.json",
@@ -320,14 +321,14 @@
     "generator": "../../opm/build_deck.py",
     "ensemble_runner": "../../opm/run_interference_scenarios.py"
   },
-  "source_model_version": "Area C Gassum/Vinding horizons with Aarhus\u2013Thorning buffer",
+  "source_model_version": "Area C iter-2 Gassum/Karlebo/Vinding horizons with Fjerritslev top seal and Aarhus\u2013Thorning buffer",
   "expanded_sensitivity": {
     "cases": 95,
     "joint_lhs_cases": 60,
     "paired_cases": 35,
     "grid": [
-      72,
-      59,
+      46,
+      49,
       6
     ],
     "operations": [

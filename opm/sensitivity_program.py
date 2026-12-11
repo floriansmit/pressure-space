@@ -7,12 +7,13 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import os
 
 import numpy as np
 from build_deck import build_deck
 from lhs_experiment import DEFAULT_CONFIG, lhs
 
-ROOT = Path('opm/lhs-project-cropped-buffer')
+ROOT = Path('opm/lhs-project-iter2-buffer')
 # Illustrative ranges, not fitted probability distributions.
 RANGES = {
     **{k: (v['min'], (v['min'] * v['max']) ** .5 if v['scale'] == 'log' else (v['min'] + v['max']) / 2, v['max'])
@@ -127,7 +128,12 @@ def run(root, workers, limit):
         if marker.exists() and json.loads(marker.read_text())['deck_sha256']==digest: return True
         output=folder/'output';output.mkdir(exist_ok=True)
         with (folder/'flow.log').open('w') as log:
-            result=subprocess.run(['flow',str(path.resolve()),f'--output-dir={output.resolve()}'],stdout=log,stderr=subprocess.STDOUT)
+            if os.name == 'nt':
+                wsl_path = lambda value: '/mnt/' + str(value.resolve().drive)[0].lower() + str(value.resolve())[2:].replace('\\', '/')
+                command = ['wsl.exe','-d','Ubuntu-24.04','--','flow',wsl_path(path),f'--output-dir={wsl_path(output)}']
+            else:
+                command = ['flow',str(path.resolve()),f'--output-dir={output.resolve()}']
+            result=subprocess.run(command,stdout=log,stderr=subprocess.STDOUT)
         ok=result.returncode==0 and (output/(case['run_id']+'.UNRST')).exists()
         (folder/('success.json' if ok else 'failure.json')).write_text(json.dumps(dict(returncode=result.returncode,deck_sha256=digest)))
         print(case['run_id'], 'OK' if ok else 'FAILED',flush=True)

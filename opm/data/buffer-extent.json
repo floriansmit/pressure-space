@@ -1,4 +1,9 @@
 {
+  "grid": {
+    "nx": 46,
+    "ny": 49,
+    "spacing_m": 2000.0
+  },
   "sites": {
     "aarhus_geothermal": {
       "lon": 10.180000006217941,
@@ -8,19 +13,5 @@
       "lon": 9.400000006441422,
       "lat": 56.29000000297117
     }
-  },
-  "grid": {
-    "nx": 18,
-    "ny": 19,
-    "spacing_m": 5000,
-    "lon": [
-      9.199408,
-      10.597492
-    ],
-    "lat": [
-      56.045933,
-      56.864257
-    ]
-  },
-  "buffer_definition": "Area C supplied horizon extent, comfortably enclosing Aarhus and Thorning; Thorning source-support distance retained explicitly."
+  }
 }
