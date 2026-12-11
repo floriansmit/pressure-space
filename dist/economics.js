@@ -38,15 +38,26 @@ let skejbyComparison;
 function renderSkejby(){
   $('skejbyPanel').hidden=state.reservoir?.id!=='gassum';
   if(!skejbyComparison)return;
-  const {extra_kwh,mean_kw}=skejbyComparison;
-  const direction=extra_kwh<0?'lower':'higher';
-  const cost=Math.abs(extra_kwh)*economicsState.electricityPrice;
-  $('skejbyImpact').textContent=`${Math.abs(mean_kw).toFixed(2)} kW ${direction} on average · ${(Math.abs(extra_kwh)/1000).toFixed(1)} MWh ${direction} over 20 years · €${Math.round(cost).toLocaleString('en-GB')} ${direction} electricity cost.`;
+  const selected=economicsCase();
+  $('skejbyRunLabel').hidden=Boolean(selected);
+  const runId=selected?.run_id||$('skejbyRun').value;
+  const impact=runId?skejbyComparison.cases[runId]:skejbyComparison.quantiles[state.percentile];
+  if(!impact)return;
+  const label=runId?`${runId} · ${impact.years} years`:`60-run LHS · P${state.percentile} of each pumping metric`;
+  const cost=impact.extra_kwh*economicsState.electricityPrice;
+  const signed=(value,digits)=>value.toLocaleString('en-GB',{signDisplay:'exceptZero',minimumFractionDigits:digits,maximumFractionDigits:digits});
+  $('skejbyImpact').textContent=`${label} · ${signed(impact.mean_kw,2)} kW average · ${signed(impact.extra_kwh/1000,1)} MWh over operation · ${signed(cost,0)} € electricity cost change.`;
 }
-fetch('data/skejby-pumping.json').then(response=>{
+fetch('data/skejby-cases.json').then(response=>{
   if(!response.ok)throw Error('Missing comparison');
   return response.json();
-}).then(data=>{skejbyComparison=data;renderSkejby()})
+}).then(data=>{
+  skejbyComparison=data;
+  const selector=$('skejbyRun');
+  for(const id of Object.keys(data.cases).filter(id=>id.startsWith('LHS_')))selector.add(new Option(id,id));
+  selector.addEventListener('change',renderSkejby);
+  renderSkejby();
+})
   .catch(()=>{$('skejbyImpact').textContent='Matched run data unavailable.'});
 function renderEconomics(){
   const result=calculateEconomics();if(!result)return;

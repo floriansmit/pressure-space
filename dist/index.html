@@ -178,7 +178,8 @@
         <p id="economicsNarrative" class="economics-narrative">Select a reservoir to calculate the site screen.</p>
         <div id="skejbyPanel" hidden>
           <strong>Skejby pumping electricity</strong>
-          <p class="economics-narrative">20-year Gassum reference · three CO₂ injectors versus Skejby alone · 100 m³/h · 70% pump efficiency</p>
+          <label class="field-label" id="skejbyRunLabel">Pumping comparison<select class="field-select" id="skejbyRun"><option value="">Selected ensemble percentile</option></select></label>
+          <p class="economics-narrative">Matched Skejby-only control · 100 m³/h · 70% pump efficiency</p>
           <p id="skejbyImpact" aria-live="polite">Loading matched runs…</p>
         </div>
       </section>
@@ -253,7 +254,7 @@
 
   <script src="app.js?v=heat-cities-1"></script>
   <script src="sensitivity.js?v=2"></script>
-  <script src="economics.js?v=skejby-control"></script>
+  <script src="economics.js?v=skejby-cases"></script>
   <script src="fixes.js?v=1"></script>
 </body>
 </html>
