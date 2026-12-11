@@ -83,9 +83,9 @@ verification before skipping successful cases.
 - **Salinity**: the current deck has no calibrated brine-composition sensitivity.
   Adding salinity requires selecting and validating the correct OPM CO2STORE
   fluid-property inputs and units.
-- **Output aggregation and PressureSpace visualization**: produced `UNRST`
-  results stay local. They are not imported into the published `dist/data`
-  and are not added to the live P10/P50/P90 interface.
+- **Pressure aggregation and visualization** are available through
+  `process_lhs.py` and the app's main **Gassum** dataset. Layer-resolved
+  sections, saturation quantiles and calibrated mass-balance QA remain pending.
 - **Execution on GEUS3573w10ws**: no remote connection or runner has been set
   up. Simulations must be started on an authorized OPM-enabled environment.
 
@@ -101,3 +101,26 @@ verification before skipping successful cases.
    pressure interference interpretation.
 
 The existing published L9 and multi-site OPM workflows are unchanged.
+
+## Process completed runs for the app
+
+From Ubuntu WSL in the repository root:
+
+```bash
+python3 opm/process_lhs.py --root opm/lhs-runs-20261109
+```
+
+This verifies each success marker and deck hash, reads annual `PRESSURE` fields
+at report steps 0–60, subtracts each run's own initial pressure, averages the
+six layers, then computes ascending cell-wise 10th, 50th and 90th percentiles
+across all 60 runs with linear quantile interpolation. Pressure changes are in
+bar; negative changes are retained. Missing or nonfinite data abort processing.
+The compact export is `dist/data/lhs-pressure.json`; raw restarts stay local.
+
+The main Gassum sensitivity view uses the simulated 1 Mt/year, 20-year injection schedule followed
+by 40 years of shut-in. Rate, duration, fault-state and additional-project
+controls are disabled because their uncertainty/scenario is already represented
+by the design. P10/P50/P90 and the year control update the pressure maps and
+selected-cell chart. Geological fields show the reference grid. These pressure
+quantiles pool all sampled fault states and boundary-support assumptions and
+use illustrative uncertainty distributions rather than calibrated probabilities.

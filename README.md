@@ -24,28 +24,30 @@ screening and scenario-comparison tool rather than a calibrated engineering or
 permitting model.
 
 
-## Experimental Latin Hypercube uncertainty workflow
+## Expanded sensitivity workflow
 
-A reproducible, opt-in Gassum LHS workflow is available in
+The published main dataset now includes the completed Gassum sensitivity run.
+The reproducible workflow is available in
 [`opm/lhs_experiment.py`](opm/lhs_experiment.py). It prepares a 60-case
-default sampling design and individual OPM Flow decks, with a serial and
-resumable workstation runner. The initial dimensions cover mapped
+sampling design and individual OPM Flow decks, with a serial and resumable
+workstation runner. The published Gassum view combines the joint 60-run LHS
+quantiles with 35 paired parameter experiments. The dimensions cover mapped
 permeability, porosity, gross thickness, Kv/Kh, rock compressibility,
 regional edge pore-volume support and categorical fault state.
 
-**No LHS OPM jobs have been executed or published.** This workflow does not
-replace the existing L9 ensemble, and relative-permeability, capillary-pressure
-and salinity sensitivities are not yet implemented. Review the sampling
-ranges and run a one-case local OPM validation before a full batch.
+The interface presents only Gassum and Bunter Sandstone. Gassum is the expanded
+OPM sensitivity dataset; Bunter remains the analytical reference screening
+model. Relative-permeability, capillary-pressure and salinity results remain
+subject to the limitations documented in the sensitivity programme.
 
 See [LHS setup, commands and limitations](opm/LHS_README.md).
 
 ## What runs today
 
-- The Gassum view uses 405 completed OPM Flow 2026.04 `CO2STORE` runs: nine
-  property realizations, three all-fault transmissibility states, unit-rate
-  responses for Storage Alpha, Beta, and Zeta, and five injection durations
-  (5, 10, 20, 30 and 40 years), all carried through year 60.
+- The Gassum view uses the completed enlarged-buffer sensitivity dataset: 60 joint
+  LHS runs plus 35 paired parameter experiments, all carried through year 60.
+- Every OPM case includes the Gassum CO₂ injector, a simplified Aarhus geothermal
+  doublet, and Thorning as an explicitly labelled CO₂ screening proxy.
 - The OPM grid uses the DECODE EarthVision Top Gassum and Top Vinding surfaces.
   Gassum sand porosity is calculated from a robust depth trend fitted to the
   supplied wells at mid-reservoir TVDSS; permeability is calculated from 1,072
@@ -87,11 +89,19 @@ See [LHS setup, commands and limitations](opm/LHS_README.md).
 - Beta and Zeta can each be screened at 1, 2, or 3 Mt CO2/year. The browser
   superposes their 1 Mt/year OPM response increments on Alpha; this is a fast
   screening approximation rather than a fully coupled nonlinear combination.
-- Every reservoir is screened against the 800 m supercritical-CO2 depth rule.
-  Frederikshavn begins at 800.1 m in this regional model and is flagged as
-  borderline; shallow Chalk is excluded.
-- The other formations retain the 160-member analytical proxy and are labelled
-  separately in the interface.
+- Gassum is screened against the 800 m supercritical-CO2 depth rule. Bunter is
+  retained as the comparison formation; other formations are intentionally
+  excluded from the published selector.
+- The Decision economics panel is a transparent site screen: average completion
+  depth drives a simplified injector/monitoring-well CAPEX, geology quality
+  reduces the fraction of injected CO₂ counted as safely stored, and rate,
+  viscosity and electricity price drive pumping OPEX. CO₂ value is applied only
+  to the safely stored amount. These are directional comparisons, not project
+  finance, a storage permit, or a geomechanical safety assessment.
+- The constraint stack currently activates only the configurable pressure
+  headroom screen. Fracture/caprock margin, injectivity/BHP, fault reactivation,
+  pressure footprint, plume containment, well integrity and monitoring triggers
+  are displayed as future placeholders until their required inputs are available.
 - `opm/build_deck.py` generates the geological regional model with configurable
   rate, duration, property perturbations and fault state.
 
@@ -235,9 +245,10 @@ cd /mnt/d/python/pressure-space
 bash opm/install-opm-ubuntu.sh
 ```
 
-The current grid has 41 × 28 × 6 cells (6,816 active). After installation,
-the generated OPM cases can be used to reproduce the 405 geological
-all-fault/interference response cases.
+The current enlarged grid has 72 × 59 × 6 cells (8,910 active). After
+installation, the generated OPM cases can be used to reproduce the 95-case
+buffered sensitivity run. No larger Bunter horizon was supplied; its dashboard
+extension is explicitly a nearest-neighbour screening proxy.
 
 ## Area C regional pressure-interference model
 
@@ -301,6 +312,20 @@ The generated artifacts are [`opm/data/regional-area-c-geological-grid.json`](op
 [`opm/build_regional_deck.py`](opm/build_regional_deck.py).
 
 ## Scientific boundary
+
+The expanded Gassum sensitivity experiment and parameter-comparison controls
+are documented in [opm/SENSITIVITY_PROGRAM.md](opm/SENSITIVITY_PROGRAM.md).
+Select **Gassum · expanded sensitivity** in the app to view joint LHS pressure
+quantiles or individual low/reference/high parameter experiments, including
+their simulated pressure dissipation after shut-in.
+
+The **Area C · illustrative regional operations** option adds nine operating
+scenarios from 12 completed OPM runs: Gassum CO2 injection, Thisted/Aarhus/
+Copenhagen water doublets, and separate Stenlille dry-methane cycling. Select
+the operating schedule and compare signed pressure effects against a matched
+no-operation control or reference operation. Half-year steps expose seasonal
+cycling. All rates, well placements and fluid assumptions are illustrative;
+see [opm/REGIONAL_OPERATIONS.md](opm/REGIONAL_OPERATIONS.md).
 
 The included deck represents mapped regional structure and petrophysics, but it
 is not a history-matched Gassum field model. Facies-scale architecture,

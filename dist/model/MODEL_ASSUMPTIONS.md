@@ -15,20 +15,19 @@ approval or permitting.
 ## Geological grid
 
 - OPM Flow 2026.04 in `CO2STORE` mode with CO2 and H2O components.
-- Continuous corner-point grid: 41 × 28 × 6, with 1,148 surface cells and
-  6,816 active cells.
-- Horizontal cell dimensions: 2,000 × 2,000 m.
-- The top of every column is the DECODE EarthVision Top Gassum horizon. Active
-  top depths range from approximately 948 to 2,341 m below MSL.
-- Gross thickness is the mapped interval from Top Gassum to Top Vinding, up to
-  approximately 224 m. Each column is divided into six equal-thickness layers.
+- Continuous corner-point grid: 72 × 59 × 6, with 4,248 surface cells and
+  8,910 active cells.
+- Horizontal cell dimensions: 5,000 × 5,000 m regional screening cells.
+- The top of every column is the Area C EarthVision Top Gassum horizon. Active
+  top depths and interval thicknesses are resampled from the supplied ordered
+  Top Fjerritslev–Top Gassum–Top Vinding triplets.
+- Each column is divided into six equal-thickness layers.
 - Cell-centre horizons are averaged to shared structural nodes and written as
   `COORD`/`ZCORN`. Adjacent columns therefore share the same face geometry;
   steep structure does not create artificial gaps between Cartesian columns.
-- Twelve columns thinner than 5 m are inactive. Small property gaps introduced
-  at resampling edges are filled from the nearest valid 500 m geological cell.
-- Geometry and petrophysics are sampled onto the same 2 km architecture grid
-  used by the explorer, so the simulation and map share the same locations.
+- The Aarhus geothermal site is supported by the ordered horizon samples.
+- Thorning is promoted as a labelled screening proxy even though its nearest
+  ordered source sample is approximately 7.3 km away.
 
 The compact input is stored in `opm/data/gassum-geological-grid.json`. The
 exporter `opm/export_geological_grid.py` combines the EarthVision architecture,
@@ -145,12 +144,11 @@ These are scenario multipliers, not measured fault transmissibilities.
 
 ## Ensemble and browser calculations
 
-The published dataset contains 405 successful OPM simulations: nine geological
-property perturbations, three shared all-fault states, three unit-response
-patterns (Alpha, Alpha plus Beta, and Alpha plus Zeta), and five injection
-durations. P10, P50 and P90 are calculated across the nine realizations. The
-browser scales unit responses for the 1–3 Mt/year controls; this is linear
-superposition, not a fresh nonlinear OPM solve for every rate combination.
+The published dataset contains 60 joint LHS plus 35 paired successful OPM
+simulations. Every case includes the Gassum CO₂ injector, a simplified Aarhus
+geothermal water doublet, and the Thorning CO₂ screening proxy. P10, P50 and
+P90 are calculated across the 60 joint cases; paired cases drive the browser
+parameter selector.
 
 ## Important exclusions
 

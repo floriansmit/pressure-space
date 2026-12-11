@@ -1,0 +1,105 @@
+// Paired experiments isolate parameter effects; quantiles belong to the joint LHS only.
+const sensitivityState = {data:null, parameter:'ensemble', level:'reference'};
+const sensitivityLabels = {
+  permeability_multiplier:'Permeability multiplier', porosity_multiplier:'Porosity multiplier',
+  thickness_sigma:'Thickness offset (SD)', vertical_to_horizontal_perm_ratio:'Kv/Kh',
+  rock_compressibility_per_bar:'Rock compressibility (1/bar)', boundary_pore_volume_multiplier:'Edge pore-volume multiplier',
+  salinity_mol_kg:'Salinity (mol/kg water)', temperature_c:'Reservoir temperature (°C)',
+  irreducible_water:'Irreducible water saturation', gas_endpoint:'Gas relative-permeability endpoint',
+  water_exponent:'Water Corey exponent', gas_exponent:'Gas Corey exponent', capillary_pressure_bar:'Capillary pressure scale (bar)',
+  rate_mt_yr:'Alpha injection (Mt/year)', injection_years:'Injection duration (years)',
+  beta_rate_mt_yr:'Beta injection (Mt/year)', zeta_rate_mt_yr:'Zeta injection (Mt/year)', fault_state:'Fault state', dissolution_enabled:'CO₂ dissolution in brine'
+};
+let sensitivityReady = null;
+const priorPopulateSensitivity = populateReservoirs;
+populateReservoirs = async function(){
+  try {
+    await priorPopulateSensitivity();
+    sensitivityReady ??= Promise.resolve().then(()=>{
+      const reservoir = state.model?.reservoirs?.find(r=>r.id==='gassum');
+      if(!reservoir?.sensitivity) throw Error('Expanded sensitivity results unavailable');
+      sensitivityState.data = reservoir.sensitivity;
+      return sensitivityState.data;
+    });
+    await sensitivityReady;
+    const reservoir = state.model.reservoirs.find(r=>r.id==='gassum');
+    if(!$('sensitivityControls')) {
+      const panel=document.createElement('section');panel.id='sensitivityControls';panel.hidden=true;
+      panel.innerHTML='<label class="field-label">Pressure sensitivity<select class="field-select" id="sensitivityParameter"></select></label><label class="field-label">Setting<select class="field-select" id="sensitivityLevel"></select></label><p id="sensitivityDescription" style="font-size:12px;line-height:1.5"></p>';
+      els.reservoir.closest('label').after(panel);
+      $('sensitivityParameter').innerHTML='<option value="ensemble">Joint LHS · P10/P50/P90</option>'+Object.entries(sensitivityLabels).map(([key,label])=>`<option value="${key}">${label}</option>`).join('');
+      $('sensitivityParameter').onchange=e=>{sensitivityState.parameter=e.target.value;sensitivityState.level='reference';updateSensitivityLevels();render();};
+      $('sensitivityLevel').onchange=e=>{sensitivityState.level=e.target.value;render();};
+      updateSensitivityLevels();
+    }
+    els.reservoir.value=reservoir.id;selectReservoir(reservoir.id);
+  }catch(error){console.error(error);}
+};
+function sensitivityCase(){
+  const d=sensitivityState.data;
+  if(!d||sensitivityState.parameter==='ensemble')return null;
+  return d.paired.find(c=>c.parameter===sensitivityState.parameter&&c.level===sensitivityState.level)
+    ||d.paired.find(c=>c.parameter==='reference');
+}
+function updateSensitivityLevels(){
+  const key=sensitivityState.parameter;
+  const levels=[['reference','Reference'],...sensitivityState.data.paired.filter(c=>c.parameter===key).map(c=>[c.level,`${c.level}: ${Number.isFinite(c.parameters[key])?Number(c.parameters[key]).toPrecision(4):c.parameters[key]}`])];
+  $('sensitivityLevel').innerHTML=levels.map(([value,label])=>`<option value="${value}">${label}</option>`).join('');
+  $('sensitivityLevel').disabled=key==='ensemble';
+}
+const priorSensitivityPressure=pressureAt;
+pressureAt=function(point,year=state.year){
+  if(!state.reservoir?.is_sensitivity)return priorSensitivityPressure(point,year);
+  const c=sensitivityCase();
+  if(!c)return seriesValue(point.pressure_bar,year,{10:0,50:1,90:2}[state.percentile]);
+  const index=point.sensitivity_index;
+  return seriesValue(c.pressure[index].map(value=>[value]),year,0);
+};
+const priorSensitivitySelect=selectReservoir;
+selectReservoir=function(id){
+  const r=state.model.reservoirs.find(r=>r.id===id);
+  if(r?.is_sensitivity)r.points.forEach((p,index)=>p.sensitivity_index=index);
+  priorSensitivitySelect(id);
+  if($('sensitivityControls'))$('sensitivityControls').hidden=!r?.is_sensitivity;
+  document.querySelectorAll('.percentiles button').forEach(b=>b.disabled=Boolean(r?.is_sensitivity&&sensitivityCase()));
+};
+const priorSensitivityRender=render;
+render=function(){
+  priorSensitivityRender();
+  const expanded=state.reservoir?.is_sensitivity,c=expanded?sensitivityCase():null;
+  document.querySelectorAll('.percentiles button').forEach(b=>b.disabled=Boolean(c));
+  if(!expanded||!sensitivityState.data||!$('sensitivityDescription'))return;
+  $('engineLabel').textContent=c?'OPM Flow · paired parameter experiment':'OPM Flow · expanded 60-run LHS';
+  const description=c?`${sensitivityLabels[sensitivityState.parameter]} · ${sensitivityState.level}. Other inputs fixed at the reference setting. Dashed line: reference pressure.`:'Joint uncertainty: geology, fluids, relative permeability, capillary pressure and fault state. P10/P50/P90 are ascending quantiles across 60 runs.';
+  $('sensitivityDescription').textContent=description;
+  $('envelopeText').textContent=description+' Pressure is relative to each run’s initial state. Regional geothermal and methane-storage operations require separate models.';
+  $('legendCaption').textContent=c?`Paired ${sensitivityState.level} · Δp (bar)`:`P${state.percentile} · expanded LHS`;
+  $('pressureContext').textContent=c?`Paired ${sensitivityState.level} · year ${state.year}`:`P${state.percentile} · year ${state.year}`;
+  $('rateOutput').textContent=`${c?.parameters.rate_mt_yr??1} Mt/yr`;
+  $('durationOutput').textContent=`${c?.parameters.injection_years??20} yr`;
+  $('faultCaption').textContent=c?`Fault state: ${c.parameters.fault_state}`:'Expanded LHS includes all three fault states';
+  $('maxRate').textContent='Not assessed';
+  $('injectionCost').textContent='Not assessed';
+  $('productionCost').textContent='Not assessed';
+  $('bindingConstraint').textContent='Pressure comparison';
+  if(c){
+    const ref=sensitivityState.data.paired.find(x=>x.parameter==='reference');
+    const values=ref.pressure[state.selectedIndex],years=state.reservoir.times_years;
+    const current=years.map(y=>pressureAt(state.reservoir.points[state.selectedIndex],y));
+    // Shared scale for selected experiment and its matched reference.
+    const max=Math.max(state.limit,...values,...current)*1.12,min=Math.min(0,...values,...current),span=max-min;
+    const x=t=>34+t/60*276,y=v=>12+(max-v)/span*128;
+    const path=series=>series.map((v,i)=>`${i?'L':'M'}${x(years[i])} ${y(v)}`).join('');
+    els.chart.innerHTML=`<path d="${path(values)}" fill="none" stroke="#a0b5ca" stroke-width="2" stroke-dasharray="5 4"/><path d="${path(current)}" fill="none" stroke="#dec16b" stroke-width="2"/><text x="34" y="160" fill="#aaa" font-size="10">0</text><text x="285" y="160" fill="#aaa" font-size="10">60 yr</text><text x="3" y="15" fill="#aaa" font-size="10">${max.toFixed(1)}</text><text x="3" y="140" fill="#aaa" font-size="10">${min.toFixed(1)}</text>`;
+    $('chartPercentile').textContent='Paired / reference';
+    const cell=state.reservoir.points[state.selectedIndex],stop=c.parameters.injection_years;
+    const atStop=pressureAt(cell,stop),atEnd=pressureAt(cell,60);
+    const decay=atStop>0.001?`${(100*(atStop-atEnd)/atStop).toFixed(1)}% pressure reduction from year ${stop} to 60`:'Pressure reduction ratio unavailable at near-zero shut-in pressure';
+    const referenceNow=seriesValue(values.map(v=>[v]),state.year,0),delta=pressureAt(cell)-referenceNow;
+    $('sensitivityDescription').textContent=description+` Selected cell: ${delta>=0?'+':''}${delta.toFixed(2)} bar versus reference; ${decay}. Delivered CO₂: ${c.actual_injected_co2_mt.toFixed(2)} Mt total (285 bar well-pressure ceiling).`;
+    $('mapTitle').textContent=`${layerLabels()[1]} · paired ${sensitivityState.level} · year ${state.year}`;
+    $('pressureValue').textContent=`${pressureAt(cell)>=0?'+':''}${pressureAt(cell).toFixed(2)} bar`;
+    $('sceneSurfaceCaption').textContent=`${layerLabels()[1]} · paired ${sensitivityState.level}`;
+  }
+};
+if(state.model)populateReservoirs();

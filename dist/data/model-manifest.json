@@ -1,17 +1,40 @@
 {
   "schema_version": "1.2.0",
   "model_id": "pressure-space-gassum-screening",
-  "model_version": "pressure-space-opm-geological-0.12.0",
-  "simulator": {"name": "OPM Flow", "version": "2026.04", "mode": "CO2STORE", "components": ["CO2", "H2O"]},
+  "model_version": "pressure-space-opm-extended-buffer-0.14.0",
+  "simulator": {
+    "name": "OPM Flow",
+    "version": "2026.04",
+    "mode": "CO2STORE",
+    "components": [
+      "CO2",
+      "H2O"
+    ]
+  },
   "purpose": "Regional pressure-interference screening; not calibrated for engineering design, seismic-risk assessment or permitting.",
   "grid": {
     "type": "continuous corner-point grid with spatially variable top and thickness",
-    "dimensions": {"nx": 41, "ny": 28, "nz": 6, "surface_cells": 1148, "active_cells": 6816},
-    "cell_size_m": {"dx": 2000, "dy": 2000},
+    "dimensions": {
+      "nx": 41,
+      "ny": 28,
+      "nz": 6,
+      "surface_cells": 1148,
+      "active_cells": 6816
+    },
+    "cell_size_m": {
+      "dx": 2000,
+      "dy": 2000
+    },
     "top_geometry": "DECODE EarthVision Top Gassum horizon",
     "base_geometry": "DECODE EarthVision Top Vinding horizon",
-    "active_top_depth_m_range": [947.5, 2341.0],
-    "gross_thickness_m_range": [10.5, 224.4],
+    "active_top_depth_m_range": [
+      947.5,
+      2341.0
+    ],
+    "gross_thickness_m_range": [
+      10.5,
+      224.4
+    ],
     "vertical_layers": "six equal subdivisions of each column's mapped gross interval",
     "corner_geometry": "Cell-centre horizons are averaged to shared nodes; COORD/ZCORN faces are continuous between adjacent cells.",
     "inactive_rule": "gross thickness below 5 m; resampling-edge property gaps use the nearest valid 500 m geological cell"
@@ -20,19 +43,55 @@
     "source": "Supplied Gassum well PHIE, Vshale and PERM_GEUS curves plus the DECODE 500 m NTG model",
     "sampling": "porosity depth trend evaluated at mapped mid-reservoir TVDSS; porosity-permeability transform evaluated per 2 km cell; NTG linearly sampled to the EarthVision nodes",
     "reservoir_sample_rule": "Top Gassum to Top Vinding samples with Vshale <= 0.40",
-    "porosity_depth_trend": {"equation": "phi = 0.38608518 - 0.0000796026 * mid_depth_m_tvdss", "method": "Theil-Sen robust fit", "well_count": 5, "limits": [0.12, 0.3]},
-    "porosity_permeability_transform": {"equation": "k_md = 10 ** (-0.24105203 + 11.54564195 * phi)", "paired_sample_count": 1072, "limits_md": [10, 2000]},
+    "porosity_depth_trend": {
+      "equation": "phi = 0.38608518 - 0.0000796026 * mid_depth_m_tvdss",
+      "method": "Theil-Sen robust fit",
+      "well_count": 5,
+      "limits": [
+        0.12,
+        0.3
+      ]
+    },
+    "porosity_permeability_transform": {
+      "equation": "k_md = 10 ** (-0.24105203 + 11.54564195 * phi)",
+      "paired_sample_count": 1072,
+      "limits_md": [
+        10,
+        2000
+      ]
+    },
     "display_percentiles": {
-      "P10": {"permeability_multiplier": 0.4966, "porosity_multiplier": 0.9, "thickness_sigma_offset": -1},
-      "P50": {"permeability_multiplier": 1.0, "porosity_multiplier": 1.0, "thickness_sigma_offset": 0},
-      "P90": {"permeability_multiplier": 2.0138, "porosity_multiplier": 1.1, "thickness_sigma_offset": 1}
+      "P10": {
+        "permeability_multiplier": 0.4966,
+        "porosity_multiplier": 0.9,
+        "thickness_sigma_offset": -1
+      },
+      "P50": {
+        "permeability_multiplier": 1.0,
+        "porosity_multiplier": 1.0,
+        "thickness_sigma_offset": 0
+      },
+      "P90": {
+        "permeability_multiplier": 2.0138,
+        "porosity_multiplier": 1.1,
+        "thickness_sigma_offset": 1
+      }
     },
     "display_colour_scale": "One fixed P10-P90 range per geological property and reservoir; it does not rescale when the selected percentile changes.",
-    "horizontal_permeability_md_active_range": [109.851, 1669.708],
-    "porosity_active_range": [0.19755, 0.3],
-    "net_to_gross_active_range": [0.36462, 0.5607],
+    "horizontal_permeability_md_active_range": [
+      109.851,
+      1669.708
+    ],
+    "porosity_active_range": [
+      0.19755,
+      0.3
+    ],
+    "net_to_gross_active_range": [
+      0.36462,
+      0.5607
+    ],
     "vertical_to_horizontal_permeability_ratio": 0.1,
-    "rock_compressibility_bar_inverse": 0.00005,
+    "rock_compressibility_bar_inverse": 5e-05,
     "rock_reference_pressure_bar": 200
   },
   "boundary_conditions": {
@@ -47,42 +106,197 @@
     "temperature_method": "regional median of mapped Gassum temperature"
   },
   "relative_permeability": {
-    "water_saturation_function": [[0.2, 0.0], [0.4, 0.1], [0.8, 0.5], [1.0, 1.0]],
-    "gas_saturation_function": [[0.0, 0.0, 0.0], [0.08, 0.001, 0.0], [0.17, 0.01, 0.0], [0.35, 0.05, 0.0], [0.53, 0.2, 0.0], [0.62, 0.35, 0.0], [0.71, 0.56, 0.0], [0.8, 1.0, 0.0]]
+    "water_saturation_function": [
+      [
+        0.2,
+        0.0
+      ],
+      [
+        0.4,
+        0.1
+      ],
+      [
+        0.8,
+        0.5
+      ],
+      [
+        1.0,
+        1.0
+      ]
+    ],
+    "gas_saturation_function": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.08,
+        0.001,
+        0.0
+      ],
+      [
+        0.17,
+        0.01,
+        0.0
+      ],
+      [
+        0.35,
+        0.05,
+        0.0
+      ],
+      [
+        0.53,
+        0.2,
+        0.0
+      ],
+      [
+        0.62,
+        0.35,
+        0.0
+      ],
+      [
+        0.71,
+        0.56,
+        0.0
+      ],
+      [
+        0.8,
+        1.0,
+        0.0
+      ]
+    ]
   },
   "faults": {
     "count": 29,
     "representation": "Supplied map traces rasterized to MULTX and MULTY faces and extended vertically through all six layers.",
-    "transmissibility_multipliers": {"open": 1.0, "semi_open": 0.05, "closed": 0.0001},
+    "transmissibility_multipliers": {
+      "open": 1.0,
+      "semi_open": 0.05,
+      "closed": 0.0001
+    },
     "shared_state_rule": "Every fault uses the same selected state in a scenario."
   },
   "wells": {
-    "completion_layers": [1, 2, 3, 4, 5, 6],
+    "completion_layers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
     "maximum_bhp_bar": 285,
     "reference_rate_mt_per_year": 1.0,
-    "rate_conversion": {"co2_density_kg_per_sm3": 1.87, "one_mt_per_year_sm3_per_day": 1464091},
+    "rate_conversion": {
+      "co2_density_kg_per_sm3": 1.87,
+      "one_mt_per_year_sm3_per_day": 1464091
+    },
     "locations": [
-      {"name": "Storage Alpha", "opm_i": 21, "opm_j": 14},
-      {"name": "Storage Beta", "opm_i": 19, "opm_j": 11},
-      {"name": "Storage Zeta", "browser_cell": 192, "opm_i": 30, "opm_j": 5, "longitude": 10.231644, "latitude": 56.44953}
+      {
+        "name": "Storage Alpha",
+        "opm_i": 21,
+        "opm_j": 14
+      },
+      {
+        "name": "Storage Beta",
+        "opm_i": 19,
+        "opm_j": 11
+      },
+      {
+        "name": "Storage Zeta",
+        "browser_cell": 192,
+        "opm_i": 30,
+        "opm_j": 5,
+        "longitude": 10.231644,
+        "latitude": 56.44953
+      }
     ]
   },
-  "schedule": {"start_date": "2027-01-01", "injection_durations_years": [5, 10, 20, 30, 40], "simulation_end_year": 60, "published_years": [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60], "post_injection_method": "Each duration is an explicit OPM injection-and-shut-in schedule; pressure and SGAS continue to be simulated through year 60."},
+  "schedule": {
+    "start_date": "2027-01-01",
+    "injection_durations_years": [
+      5,
+      10,
+      20,
+      30,
+      40
+    ],
+    "simulation_end_year": 60,
+    "published_years": [
+      1,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60
+    ],
+    "post_injection_method": "Each duration is an explicit OPM injection-and-shut-in schedule; pressure and SGAS continue to be simulated through year 60."
+  },
   "ensemble": {
     "property_realizations": 9,
     "property_design": "L9 perturbations around every cell's mapped value",
-    "permeability_multipliers": [0.4966, 1.0, 2.0138],
-    "porosity_multipliers": [0.9, 1.0, 1.1],
-    "thickness_sigma_offsets": [-1, 0, 1],
+    "permeability_multipliers": [
+      0.4966,
+      1.0,
+      2.0138
+    ],
+    "porosity_multipliers": [
+      0.9,
+      1.0,
+      1.1
+    ],
+    "thickness_sigma_offsets": [
+      -1,
+      0,
+      1
+    ],
     "fault_states": 3,
-    "unit_response_patterns": ["alpha", "alpha_plus_beta", "alpha_plus_zeta"],
+    "unit_response_patterns": [
+      "alpha",
+      "alpha_plus_beta",
+      "alpha_plus_zeta"
+    ],
     "injection_durations": 5,
     "scheduled_scenarios": 45,
     "opm_runs": 405,
-    "published_quantiles": [0.1, 0.5, 0.9]
+    "published_quantiles": [
+      0.1,
+      0.5,
+      0.9
+    ],
+    "expanded_sensitivity": {
+      "joint_lhs_runs": 60,
+      "paired_parameter_experiments": 36,
+      "simulation_end_year": 60,
+      "published_as_main_gassum_dataset": true
+    }
   },
   "browser_combination_method": "Alpha is scaled by its selected rate. Beta and Zeta use the incremental difference between their two-well unit response and Alpha-only response, scaled linearly by selected rate.",
-  "cross_section_export": {"format": "lazy binary packs", "shape": [13, 3, 6, 28, 41], "fields": ["pressure_change_bar", "gas_saturation_percent"], "pack_count": 45, "manifest": "section-manifest.json", "section_rule": "A user-defined A–A′ trace samples the nearest OPM columns and displays all six structural layers."},
+  "cross_section_export": {
+    "format": "lazy binary packs",
+    "shape": [
+      13,
+      3,
+      6,
+      28,
+      41
+    ],
+    "fields": [
+      "pressure_change_bar",
+      "gas_saturation_percent"
+    ],
+    "pack_count": 45,
+    "manifest": "section-manifest.json",
+    "section_rule": "A user-defined A\u2013A\u2032 trace samples the nearest OPM columns and displays all six structural layers."
+  },
   "percentile_semantics": "Geological layers show marginal property percentiles from the L9 input levels. Pressure and saturation layers show cell-wise output quantiles across all nine realizations. A displayed geological P10 map is therefore not asserted to be the unique realization producing pressure P10 at every cell.",
   "limitations": [
     "The geological architecture and regional petrophysical fields are represented, but facies-scale heterogeneity and history matching are not.",
@@ -93,7 +307,9 @@
     "The ensemble does not evaluate sensitivity to relative-permeability or capillary-pressure functions, structural uncertainty, aquifer strength, fault-specific properties, PVT, geomechanics or well performance.",
     "Multi-project controls use linear unit-response superposition rather than a new fully coupled OPM run.",
     "Only the five published injection durations are available; the interface does not interpolate between shut-in schedules.",
-    "Project-rate and multi-project controls still use unit-response scaling/superposition rather than a new nonlinear OPM run for every combination."
+    "Project-rate and multi-project controls still use unit-response scaling/superposition rather than a new nonlinear OPM run for every combination.",
+    "Thorning is promoted as a screening proxy beyond the conservative horizon source-support radius.",
+    "No larger Bunter horizon was supplied; Bunter extension uses nearest-neighbour screening properties."
   ],
   "artifacts": {
     "geological_grid": "../../opm/data/gassum-geological-grid.json",
@@ -103,5 +319,21 @@
     "technical_assumptions": "../model/MODEL_ASSUMPTIONS.md",
     "generator": "../../opm/build_deck.py",
     "ensemble_runner": "../../opm/run_interference_scenarios.py"
+  },
+  "source_model_version": "Area C Gassum/Vinding horizons with Aarhus\u2013Thorning buffer",
+  "expanded_sensitivity": {
+    "cases": 95,
+    "joint_lhs_cases": 60,
+    "paired_cases": 35,
+    "grid": [
+      72,
+      59,
+      6
+    ],
+    "operations": [
+      "Gassum CO2",
+      "Aarhus geothermal doublet",
+      "Thorning CO2 screening proxy"
+    ]
   }
 }

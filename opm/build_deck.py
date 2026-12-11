@@ -155,6 +155,9 @@ def build_deck(
     vertical_to_horizontal_perm_ratio: float = 0.1,
     rock_compressibility_per_bar: float = 5e-5,
     boundary_pore_volume_multiplier: float = 1_000_000.0,
+    include_aarhus_geothermal: bool = False,
+    include_thorning_co2: bool = False,
+    thorning_rate_mt_yr: float = 1.0,
 ) -> str:
     if not 0 < vertical_to_horizontal_perm_ratio <= 1:
         raise ValueError('vertical_to_horizontal_perm_ratio must be in (0, 1]')
@@ -176,15 +179,23 @@ def build_deck(
     active = geology["active"]
     cells = project_cells(geology)
 
+    def named_site_cell(name: str) -> tuple[int, int]:
+        site = next(item for item in geology.get("sites", []) if item["name"] == name)
+        return int(site["i"]), int(site["j"])
+
     surface_rate = rate_mt_yr * 1.0e9 / 1.87 / 365.25
     if second_site and beta_rate_mt_yr <= 0:
         beta_rate_mt_yr = 1.0
     beta_rate = beta_rate_mt_yr * 1.0e9 / 1.87 / 365.25
     zeta_rate = zeta_rate_mt_yr * 1.0e9 / 1.87 / 365.25
+    thorning_rate = thorning_rate_mt_yr * 1.0e9 / 1.87 / 365.25
     fault_multiplier = {"open": 1.0, "semi-open": 0.05, "closed": 0.0001}[fault_state]
     alpha_i, alpha_j = cells["alpha"]
     beta_i, beta_j = cells["beta"]
     zeta_i, zeta_j = cells["zeta"]
+    aarhus_i, aarhus_j = named_site_cell("Aarhus geothermal")
+    thorning_i, thorning_j = named_site_cell("Thorning")
+    aarhus_inj_i, aarhus_inj_j = min(nx, aarhus_i + 1), aarhus_j
     min_depth = min(top)
     max_depth = max(value + thickness for value, thickness in zip(top, gross))
     median_temperature = sorted(geology["temperature_c"])[len(geology["temperature_c"]) // 2]
@@ -205,6 +216,8 @@ def build_deck(
         shut_lines.append("INJ2 GAS SHUT RATE 0 1* 285 /")
     if zeta_rate_mt_yr > 0:
         shut_lines.append("INJ3 GAS SHUT RATE 0 1* 285 /")
+    if include_thorning_co2:
+        shut_lines.append("THORNING GAS SHUT RATE 0 1* 285 /")
     shut_schedule = ""
     if injection_years < years:
         shut_schedule = f"""WCONINJE
@@ -213,6 +226,17 @@ def build_deck(
 TSTEP
 {years - injection_years}*365 /
 """
+
+    thorning_welspec = f"THORNING 'STORAGE' {thorning_i} {thorning_j} 1* GAS /" if include_thorning_co2 else ""
+    thorning_compdat = f"THORNING {thorning_i} {thorning_j} 1 {nz} OPEN 2* 0.3 /" if include_thorning_co2 else ""
+    thorning_winjgas = "THORNING STREAM CO2STREAM /" if include_thorning_co2 else ""
+    thorning_wconinje = f"THORNING GAS OPEN RATE {round(thorning_rate)} 1* 285 /" if include_thorning_co2 else ""
+    aarhus_welspec = f"AARP 'AARHUS' {aarhus_i} {aarhus_j} 1* WATER /\nAARI 'AARHUS' {aarhus_inj_i} {aarhus_inj_j} 1* WATER /" if include_aarhus_geothermal else ""
+    aarhus_compdat = f"AARP {aarhus_i} {aarhus_j} 1 {nz} OPEN 2* 0.3 /\nAARI {aarhus_inj_i} {aarhus_inj_j} 1 {nz} OPEN 2* 0.3 /" if include_aarhus_geothermal else ""
+    aarhus_injections = "AARI WATER OPEN RATE 2400 1* 350 /" if include_aarhus_geothermal else ""
+    aarhus_production = "AARP OPEN WRAT 1* 2400 3* 20 /" if include_aarhus_geothermal else ""
+    aarhus_initial = f"WCONPROD\n{aarhus_production}\n/\n" if include_aarhus_geothermal else ""
+    aarhus_shut = f"WCONINJE\nAARI WATER SHUT RATE 0 1* 350 /\n/\nWCONPROD\nAARP SHUT WRAT 1* 0 3* 20 /\n/\n" if include_aarhus_geothermal else ""
 
     return f"""-- PressureSpace geological Gassum regional screening model
 -- EarthVision structure and spatial petrophysics; not calibrated for permitting.
@@ -234,7 +258,7 @@ EQLDIMS
 REGDIMS
 10 1 0 1 0 /
 WELLDIMS
-4 30 1 3 /
+8 30 2 6 /
 GASWAT
 UNIFOUT
 UNIFIN
@@ -318,24 +342,33 @@ WELSPECS
 INJ1 'STORAGE' {alpha_i} {alpha_j} 1* GAS /
 {beta_welspec}
 {zeta_welspec}
+{thorning_welspec}
+{aarhus_welspec}
 /
 COMPDAT
 INJ1 {alpha_i} {alpha_j} 1 {nz} OPEN 2* 0.3 /
 {beta_compdat}
 {zeta_compdat}
+{thorning_compdat}
+{aarhus_compdat}
 /
 WINJGAS
 INJ1 STREAM CO2STREAM /
 {beta_winjgas}
 {zeta_winjgas}
+{thorning_winjgas}
 /
 WCONINJE
 INJ1 GAS OPEN RATE {round(surface_rate)} 1* 285 /
 {beta_wconinje}
 {zeta_wconinje}
+{thorning_wconinje}
+{aarhus_injections}
 /
+{aarhus_initial}
 TSTEP
 {injection_years}*365 /
+{aarhus_shut}
 {shut_schedule}
 END
 """

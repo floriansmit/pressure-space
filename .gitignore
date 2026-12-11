@@ -6,4 +6,8 @@ opm/scenario-runs/
 __pycache__/
 *.pyc
 opm/lhs-runs/
+opm/lhs-runs-*/
 opm/lhs-project-*/
+.chrome-headless-*/
+2026 Model Decode Area/
+opm/runs/
