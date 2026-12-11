@@ -1,4 +1,19 @@
 .storage-dot,.geothermal-dot{width:6px;height:6px}
 .project-marker.storage circle,.project-marker.geothermal circle{stroke-width:1.5}
 .project-marker text{font-size:10px}
+.map-canvas .osm-attribution {
+  right: 3px; bottom: 3px; padding: 2px 4px; font-size: 9px; line-height: 1.2;
+}
+.map-canvas .map-key { left: 8px; right: auto; bottom: 8px; }
+.map-canvas .map-legend, .map-canvas.view-3d .map-legend {
+  left: auto; right: 6px; bottom: 24px; width: 72px; padding: 5px;
+  display: grid; grid-template-columns: 7px 1fr; gap: 4px 5px;
+  grid-template-areas: "unit unit" "ramp high" "ramp low" "caption caption";
+}
+.map-legend > div { display: contents; }
+#legendUnit { grid-area: unit; }
+#legendRamp { grid-area: ramp; height: 52px; width: 7px; margin: 0; }
+#legendHigh { grid-area: high; }
+#legendLow { grid-area: low; align-self: end; }
+#legendCaption { grid-area: caption; line-height: 1.15; }
 .chart-limit{stroke:var(--red);stroke-width:1.8;stroke-dasharray:6 4;stroke-linecap:round;opacity:.98;vector-effect:non-scaling-stroke}

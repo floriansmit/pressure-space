@@ -8,7 +8,7 @@
   <meta name="description" content="Interactive regional pressure-management screening for CO2 storage and geothermal operations.">
   <title>DECODE Pressure Space</title>
   <link rel="stylesheet" href="styles.css?v=0.12.6">
-  <link rel="stylesheet" href="fixes.css?v=1">
+  <link rel="stylesheet" href="fixes.css?v=vertical-scale">
 </head>
 <body>
   <div class="app-shell">
@@ -123,7 +123,7 @@
             </div>
           </div>
         </div>
-        <div id="osmAttribution" class="osm-attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">Report map issue</a></div>
+        <div id="osmAttribution" class="osm-attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a></div>
         <div class="map-search"><span aria-hidden="true">⌖</span><input id="searchInput" type="search" placeholder="Find project or reservoir cell" aria-label="Find project or reservoir cell"><button id="fitButton">Fit model</button></div>
         <div class="map-controls"><button id="zoomIn" type="button" aria-label="Zoom in">+</button><button id="zoomOut" type="button" aria-label="Zoom out">−</button><output id="zoomReadout">100%</output></div>
         <div class="map-legend"><div><span id="legendLow">0</span><strong id="legendUnit">Δp · bar</strong><span id="legendHigh">25</span></div><i id="legendRamp"></i><small id="legendCaption">P50 analytical ensemble</small></div>
@@ -252,7 +252,7 @@
     <form method="dialog"><button class="primary-button">Close</button></form>
   </dialog>
 
-  <script src="app.js?v=heat-cities-1"></script>
+  <script src="app.js?v=vertical-scale"></script>
   <script src="sensitivity.js?v=2"></script>
   <script src="economics.js?v=skejby-cases"></script>
   <script src="fixes.js?v=1"></script>
