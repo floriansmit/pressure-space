@@ -15,8 +15,8 @@ approval or permitting.
 ## Geological grid
 
 - OPM Flow 2026.04 in `CO2STORE` mode with CO2 and H2O components.
-- Continuous corner-point grid: 72 × 59 × 6, with 4,248 surface cells and
-  8,910 active cells.
+- Continuous corner-point grid: 18 × 19 × 6, with 342 surface cells and
+  1,884 active cells.
 - Horizontal cell dimensions: 5,000 × 5,000 m regional screening cells.
 - The top of every column is the Area C EarthVision Top Gassum horizon. Active
   top depths and interval thicknesses are resampled from the supplied ordered

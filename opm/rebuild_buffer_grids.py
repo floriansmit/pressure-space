@@ -17,14 +17,55 @@ REGIONAL = ROOT / "opm" / "data" / "regional-operations-grid.json"
 MODEL = ROOT / "dist" / "data" / "pressure-model.json"
 GASSUM_OUT = ROOT / "opm" / "data" / "gassum-geological-grid.json"
 EXTENT_OUT = ROOT / "opm" / "data" / "buffer-extent.json"
+CROP_BBOX = (9.15, 10.61, 56.03, 56.87)  # lon min/max, lat min/max
 
 
 def nearest(points, lon, lat):
     return min(points, key=lambda p: (p["lon"] - lon) ** 2 + (p["lat"] - lat) ** 2)
 
 
+def crop_regional(source: dict) -> dict:
+    """Keep the former working window, with a modest west/south site buffer."""
+    lo_lon, hi_lon, lo_lat, hi_lat = CROP_BBOX
+    old_nx, old_ny = source["nx"], source["ny"]
+    selected = [k for k, (lon, lat) in enumerate(zip(source["longitude"], source["latitude"]))
+                if lo_lon <= lon <= hi_lon and lo_lat <= lat <= hi_lat]
+    old_i = sorted({k % old_nx for k in selected})
+    old_j = sorted({k // old_nx for k in selected})
+    index = {(j, i): row * len(old_i) + col for row, j in enumerate(old_j) for col, i in enumerate(old_i)}
+    cropped = dict(source)
+    cropped["nx"], cropped["ny"] = len(old_i), len(old_j)
+    for key in ("longitude", "latitude", "x_m", "y_m", "top_depth_m", "gross_thickness_m",
+                "porosity", "permeability_md", "ntg", "active"):
+        values = source[key]
+        cropped[key] = [values[j * old_nx + i] for j in old_j for i in old_i]
+    sites = []
+    for original in source["sites"]:
+        site = dict(original)
+        site["in_model_extent"] = False
+        site["active_cell"] = False
+        site["co2_eligible"] = False
+        site["source_distance_m"] = None
+        site_lon, site_lat = site.get("lon"), site.get("lat")
+        if site_lon is None and "longitude" in site:
+            site_lon, site_lat = site["longitude"], site["latitude"]
+        if site_lon is not None:
+            cell = min(selected, key=lambda k: (source["longitude"][k] - site_lon) ** 2 +
+                       (source["latitude"][k] - site_lat) ** 2)
+            oi, oj = cell % old_nx, cell // old_nx
+            if oi in old_i and oj in old_j:
+                k = index[(oj, oi)]
+                site["i"], site["j"] = k % len(old_i) + 1, k // len(old_i) + 1
+                site["in_model_extent"] = True
+                site["active_cell"] = bool(cropped["active"][k])
+                site["co2_eligible"] = bool(cropped["active"][k] and cropped["top_depth_m"][k] >= 800)
+        sites.append(site)
+    cropped["sites"] = sites
+    return cropped
+
+
 def main() -> None:
-    regional = json.loads(REGIONAL.read_text(encoding="utf-8"))
+    regional = crop_regional(json.loads(REGIONAL.read_text(encoding="utf-8")))
     model = json.loads(MODEL.read_text(encoding="utf-8"))
     gassum = next(r for r in model["reservoirs"] if r["id"] == "gassum")
     bunter = next(r for r in model["reservoirs"] if r["id"] == "bunter_sandstone")
@@ -38,6 +79,8 @@ def main() -> None:
     active = list(regional["active"])
     thorning_index = (thorning["j"] - 1) * nx + thorning["i"] - 1
     active[thorning_index] = 1
+    thorning["active_cell"] = True
+    thorning["co2_eligible"] = True
 
     sd = [max(float(t) * 0.15, 10.0) for t in regional["gross_thickness_m"]]
     g = {

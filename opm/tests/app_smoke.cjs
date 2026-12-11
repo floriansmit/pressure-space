@@ -33,7 +33,7 @@ for(const script of ['app.js','sensitivity.js','economics.js'])vm.runInContext(f
   assert(nodes.get('sensitivityControls'));
   assert.match(nodes.get('econStored').textContent,/Mt/);
   assert.match(nodes.get('econProfit').textContent,/€/);
-  for(const year of [0,1,12,20,45,60])assert(Number.isFinite(context.pressureAt(state.reservoir.points[500],year)));
+  for(const year of [0,1,12,20,45,60])assert(Number.isFinite(context.pressureAt(state.reservoir.points[Math.min(100,state.reservoir.points.length-1)],year)));
   context.selectReservoir('bunter_sandstone');
   assert.equal(state.reservoir.id,'bunter_sandstone');
   assert.match(nodes.get('econCapex').textContent,/€/);

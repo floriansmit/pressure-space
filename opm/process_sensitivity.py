@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from opm.io.ecl import ERst, ESmry
 
-ROOT=Path('opm/lhs-project-extended-buffer')
+ROOT=Path('opm/lhs-project-cropped-buffer')
 OUT=Path('dist/data/sensitivity-pressure.json')
 YEARS=[1,5,10,15,20,25,30,35,40,45,50,55,60]
 

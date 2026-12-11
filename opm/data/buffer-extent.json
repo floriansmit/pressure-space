@@ -10,16 +10,16 @@
     }
   },
   "grid": {
-    "nx": 72,
-    "ny": 59,
+    "nx": 18,
+    "ny": 19,
     "spacing_m": 5000,
     "lon": [
-      7.542752,
-      13.442726
+      9.199408,
+      10.597492
     ],
     "lat": [
-      54.726671,
-      57.403412
+      56.045933,
+      56.864257
     ]
   },
   "buffer_definition": "Area C supplied horizon extent, comfortably enclosing Aarhus and Thorning; Thorning source-support distance retained explicitly."

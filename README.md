@@ -245,7 +245,7 @@ cd /mnt/d/python/pressure-space
 bash opm/install-opm-ubuntu.sh
 ```
 
-The current enlarged grid has 72 × 59 × 6 cells (8,910 active). After
+The current buffered grid has 18 × 19 × 6 cells (1,884 active). After
 installation, the generated OPM cases can be used to reproduce the 95-case
 buffered sensitivity run. No larger Bunter horizon was supplied; its dashboard
 extension is explicitly a nearest-neighbour screening proxy.

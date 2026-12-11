@@ -29,9 +29,9 @@ def main() -> None:
         },
     }
     extended["grid_extent"] = {
-        "grid_shape": [72, 59, 6],
-        "longitude": [7.542752, 13.442726],
-        "latitude": [54.726671, 57.403412],
+        "grid_shape": [18, 19, 6],
+        "longitude": [9.199408, 10.597492],
+        "latitude": [56.045933, 56.864257],
         "buffer_sites": ["Aarhus geothermal", "Thorning CO2 screening proxy"],
     }
     extended["sensitivity"] = {
