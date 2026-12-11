@@ -32,6 +32,8 @@ def main() -> None:
         },
     }
     geology = json.loads((ROOT / "opm" / "data" / "gassum-geological-grid.json").read_text(encoding="utf-8"))
+    skejby = next(site for site in geology["sites"] if site["name"] == "Aarhus geothermal")
+    extended["operations"]["aarhus_geothermal"].update(lon=skejby["lon"], lat=skejby["lat"])
     extended["grid_extent"] = {
         "grid_shape": [geology["nx"], geology["ny"], geology["nz"]],
         "longitude": [min(geology["longitude"]), max(geology["longitude"])],
