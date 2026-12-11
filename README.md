@@ -250,6 +250,12 @@ installation, the generated OPM cases can be used to reproduce the 95-case
 buffered sensitivity run. No larger Bunter horizon was supplied; its dashboard
 extension is explicitly a nearest-neighbour screening proxy.
 
+The published run dataset is the processed, browser-ready output in
+`dist/data/sensitivity-pressure.json` and the merged `gassum` entry in
+`dist/data/pressure-model.json`. Raw restart files remain local because the
+95-run OPM output is approximately 1.7 GB and is not suitable for a GitHub
+repository or Pages artifact.
+
 ## Area C regional pressure-interference model
 
 The repository also contains a larger regional screening model built from the

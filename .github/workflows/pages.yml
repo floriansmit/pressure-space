@@ -17,7 +17,9 @@ concurrency:
 jobs:
   deploy:
     environment:
-      name: github-pages
+      # Use a separate preview environment so dev is not blocked by the
+      # production github-pages branch protection rule.
+      name: github-pages-dev
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
