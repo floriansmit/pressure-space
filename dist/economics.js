@@ -34,8 +34,23 @@ function calculateEconomics(){
   const opexM=powerOpexM+handlingOpexM, revenueM=storedMt*economicsState.co2Value, profitM=revenueM-capexM-opexM;
   return {depth,geologyScore,safeFraction,injectedMt,storedMt,capexM,opexM,revenueM,profitM,energyKwhPerT,duration,totalRate,pressure};
 }
+let skejbyComparison;
+function renderSkejby(){
+  $('skejbyPanel').hidden=state.reservoir?.id!=='gassum';
+  if(!skejbyComparison)return;
+  const {extra_kwh,mean_kw}=skejbyComparison;
+  const direction=extra_kwh<0?'lower':'higher';
+  const cost=Math.abs(extra_kwh)*economicsState.electricityPrice;
+  $('skejbyImpact').textContent=`${Math.abs(mean_kw).toFixed(2)} kW ${direction} on average · ${(Math.abs(extra_kwh)/1000).toFixed(1)} MWh ${direction} over 20 years · €${Math.round(cost).toLocaleString('en-GB')} ${direction} electricity cost.`;
+}
+fetch('data/skejby-pumping.json').then(response=>{
+  if(!response.ok)throw Error('Missing comparison');
+  return response.json();
+}).then(data=>{skejbyComparison=data;renderSkejby()})
+  .catch(()=>{$('skejbyImpact').textContent='Matched run data unavailable.'});
 function renderEconomics(){
   const result=calculateEconomics();if(!result)return;
+  renderSkejby();
   $('economicsQuality').textContent=`${(result.geologyScore*100).toFixed(0)}% geology`;
   $('econInjected').textContent=`${result.injectedMt.toFixed(1)} Mt`;
   $('econStored').textContent=`${result.storedMt.toFixed(1)} Mt · ${(result.safeFraction*100).toFixed(0)}%`;
