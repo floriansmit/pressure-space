@@ -181,6 +181,8 @@
           <label class="field-label" id="skejbyRunLabel">Pumping comparison<select class="field-select" id="skejbyRun"><option value="">Selected ensemble percentile</option></select></label>
           <p class="economics-narrative">Matched Skejby-only control · 100 m³/h · 70% pump efficiency</p>
           <p id="skejbyImpact" aria-live="polite">Loading matched runs…</p>
+          <svg id="skejbyCdf" viewBox="0 0 300 158" width="100%" role="img" aria-labelledby="skejbyCdfTitle"></svg>
+          <p id="skejbyCdfSummary" class="economics-narrative"></p>
         </div>
       </section>
       <footer><span class="status-dot"></span><span id="provenance">Loading provenance…</span></footer>
@@ -254,7 +256,7 @@
 
   <script src="app.js?v=vertical-scale"></script>
   <script src="sensitivity.js?v=2"></script>
-  <script src="economics.js?v=skejby-cases"></script>
+  <script src="economics.js?v=skejby-cdf"></script>
   <script src="fixes.js?v=1"></script>
 </body>
 </html>

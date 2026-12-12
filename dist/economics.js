@@ -35,6 +35,32 @@ function calculateEconomics(){
   return {depth,geologyScore,safeFraction,injectedMt,storedMt,capexM,opexM,revenueM,profitM,energyKwhPerT,duration,totalRate,pressure};
 }
 let skejbyComparison;
+function renderSkejbyCdf(selectedMwh) {
+  const sample = Object.entries(skejbyComparison.cases)
+    .filter(([id]) => id.startsWith('LHS_'))
+    .map(([,run]) => run.extra_kwh / 1000)
+    .sort((a,b) => a-b);
+  const low = Math.floor(Math.min(0, sample[0], selectedMwh)/10)*10;
+  const high = Math.ceil(Math.max(0, sample.at(-1), selectedMwh)/10)*10;
+  const x = value => 40 + 244*(value-low)/(high-low);
+  const y = fraction => 112 - 85*fraction;
+  let path = 'M40 112';
+  sample.forEach((value,i) => { path += ` H${x(value)} V${y((i+1)/sample.length)}`; });
+  path += ' H284';
+  const ticks = [0,.5,1].map(f => `<path d="M40 ${y(f)}h244" stroke="#424c57"/>
+    <text x="34" y="${y(f)+4}" text-anchor="end">${100*f}%</text>`).join('');
+  const labels = [];
+  for(let t=low;t<=high;t+=10) labels.push(`<text x="${x(t)}" y="130" text-anchor="middle">${t}</text>`);
+  const saved = sample.filter(value => value<0).length;
+  const rank = sample.filter(value => value<=selectedMwh).length/sample.length;
+  $('skejbyCdf').innerHTML = `<title id="skejbyCdfTitle">Cumulative share of Skejby runs by pumping electricity change</title>
+    <g fill="#c6ced5" font-size="11"><text x="40" y="14">Share of runs at or below each change</text>
+    ${ticks}${labels.join('')}<text x="162" y="150" text-anchor="middle">Electricity change over operation (MWh)</text></g>
+    <path d="M${x(0)} 24V114" stroke="#e0bf79" stroke-dasharray="3 3"/>
+    <path d="${path}" fill="none" stroke="#83d7ce" stroke-width="2"/>
+    <circle cx="${x(selectedMwh)}" cy="${y(rank)}" r="4" fill="#fff1bc" stroke="#172029"/>`;
+  $('skejbyCdfSummary').textContent = `${saved} of ${sample.length} ensemble runs saved electricity (${Math.round(100*saved/sample.length)}%). The dot marks the selected comparison.`;
+}
 function renderSkejby(){
   $('skejbyPanel').hidden=state.reservoir?.id!=='gassum';
   if(!skejbyComparison)return;
@@ -45,6 +71,7 @@ function renderSkejby(){
   if(!impact)return;
   const label=runId?`${runId} · ${impact.years} years`:`60-run LHS · P${state.percentile} of each pumping metric`;
   const cost=impact.extra_kwh*economicsState.electricityPrice;
+  renderSkejbyCdf(impact.extra_kwh/1000);
   const signed=(value,digits)=>value.toLocaleString('en-GB',{signDisplay:'exceptZero',minimumFractionDigits:digits,maximumFractionDigits:digits});
   $('skejbyImpact').textContent=`${label} · ${signed(impact.mean_kw,2)} kW average · ${signed(impact.extra_kwh/1000,1)} MWh over operation · ${signed(cost,0)} € electricity cost change.`;
 }
