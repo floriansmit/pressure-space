@@ -34,7 +34,19 @@ for(const script of ['app.js','sensitivity.js','economics.js','fixes.js'])vm.run
   const rows=context.surfaceRows(state.reservoir.points);
   assert.equal(rows.length,49);
   assert(rows.some(row=>row.has(45)));
-  assert.equal(state.reservoir.points.filter(p=>p.interpolated_thickness).length,187);
+  assert.equal(state.reservoir.points.filter(p=>p.interpolated_thickness).length,13);
+  assert.equal(state.reservoir.points.filter(p=>p.hobro_correction).length,8);
+  const hobro=rows[33].get(15).point;
+  assert.equal(hobro.depth_m,2344);
+  assert.equal(hobro.thickness_m,145);
+  // Footprint of the 97-column inactive region northeast of Hobro in v0.16.
+  const spans=[[21,26],[20,27],[19,30],[18,30],[18,31],[19,31],[20,32],[21,31],[30,31],[30,31],[30,31]];
+  const restored=[rows[41].get(24)];
+  spans.forEach(([lo,hi],j)=>{
+    for(let i=lo;i<=hi;i++)restored.push(rows[33+j].get(i));
+  });
+  assert.equal(restored.length,97);
+  assert(restored.every(cell=>cell && cell.point.thickness_m>=20 && !cell.point.interpolated_thickness));
   const sparse=context.surfaceRows([{grid_i:2,grid_j:2},{grid_i:0,grid_j:0}]);
   assert.equal(sparse[1].size,0);
   assert.equal(sparse[2].get(2).index,0);

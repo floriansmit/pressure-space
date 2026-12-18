@@ -62,19 +62,34 @@ def target_grid():
 
 def main():
     nx, ny, targets = target_grid()
-    distance, (fj_depth, top_depth, base_depth) = sample(
+    iteration = HORIZON_ROOT.parent / "Area C iter-2"
+    # A missing seal or TS-15 pick must never shift the reservoir sample.
+    distance, (top_depth, base_depth) = sample(
         targets,
-        HORIZON_ROOT / "Top Fjerritslev Formation",
-        HORIZON_ROOT / "Gassum Formation",
-        HORIZON_ROOT / "Vinding Formation",
+        iteration / "Gassum Formation (Depth 1)",
+        iteration / "Vinding Formation (Depth 1)",
     )
-    if distance.max() > 1000:
-        raise ValueError("Missing local Area C depth control")
+    ds, (fj_depth,) = sample(targets, iteration / "Top Fjerritslev Formation (Depth 1)")
+    seal_fallback = ds > 1000
+    local_distance, (local_seal,) = sample(
+        targets[seal_fallback], HORIZON_ROOT / "Top Fjerritslev Formation"
+    )
+    if distance.max() > 2000 or local_distance.max() > 1000:
+        raise ValueError("Missing local depth control")
+    fj_depth[seal_fallback] = local_seal
     gross = base_depth - top_depth
-    # Retain mapped pinchouts outside the requested Thorning screening scenario.
-    # Bridge the coincident horizons around Thorning with nearby thickness control.
+    # Isolate the anomalous thick cluster immediately east of Hobro-1.
+    # This mask does not cap regional mapped thicknesses.
+    hobro_xy = (538946.73, 6274108.59)
+    patch = (np.linalg.norm(targets - hobro_xy, axis=1) < 8000) & (gross > 250)
+    support = ~patch & (gross >= 20) & (distance <= 1000)
+    for field in (top_depth, gross):
+        field[patch] = LinearNDInterpolator(targets[support], field[support])(
+            targets[patch]
+        )
+    # Bridge only the inversion connected to the hypothetical Thorning injector.
     supported = (gross >= 20) & (top_depth > fj_depth)
-    regions, _ = label((gross == 0).reshape(ny, nx))
+    regions, _ = label((gross <= 0).reshape(ny, nx))
     site_overrides = {
         "Gassum": (10.02368, 56.55924),
         "Thorning": (9.43471, 56.27519),
@@ -82,7 +97,7 @@ def main():
     }
     thorning_xy = wgs84_to_utm32(*reversed(site_overrides["Thorning"]))
     thorning_region = regions.ravel()[cKDTree(targets).query(thorning_xy)[1]]
-    gap = (thorning_region != 0) & (regions.ravel() == thorning_region) & (gross == 0)
+    gap = (thorning_region != 0) & (regions.ravel() == thorning_region) & (gross <= 0)
     interpolator = LinearNDInterpolator(targets[supported], gross[supported])
     estimates = interpolator(targets[gap])
     gross[gap] = np.nan_to_num(estimates)
@@ -108,9 +123,12 @@ def main():
         thickness = horizons["Vinding Formation"] - top
         if not 800 <= top < 5000 or thickness < 20:
             raise ValueError(horizons)
-        # Taper the correction to zero two cells away.
+        # Taper across the Hobro anomaly, and two cells at other wells.
+        radius_m = 8000 if xy == hobro_xy else 4000
         weights = (
-            np.maximum(0, 1 - np.linalg.norm(targets - targets[cell], axis=1) / 4000)
+            np.maximum(
+                0, 1 - np.linalg.norm(targets - targets[cell], axis=1) / radius_m
+            )
             ** 2
         )
         top_depth += weights * (top - top_depth[cell])
@@ -121,7 +139,6 @@ def main():
     base_depth = top_depth + gross
     caprock = top_depth - fj_depth
     # Preserve the local TS-15 position within the seal-to-Gassum interval.
-    iteration = HORIZON_ROOT.parent / "Area C iter-2"
     kd, (seal, kar, gas) = sample(
         targets,
         iteration / "Top Fjerritslev Formation (Depth 1)",
@@ -227,7 +244,7 @@ def main():
     g = {
         "schema_version": "1.2.0",
         "source": {
-            "geometry": "Original Area C Fjerritslev/Gassum/Vinding, well-tied at 2 km. Coincident Thorning horizons interpolated for screening.",
+            "geometry": "Area C iter-2 Gassum/Vinding, well-tied at 2 km. Local Hobro correction, interpolated Thorning inversion and original Area C seal where iter-2 lacks local control.",
             "properties": "Area C resampled screening properties calibrated from Gassum wells",
             "crs": "EPSG:23032",
             "vertical_reference": "MSL",
@@ -265,6 +282,8 @@ def main():
             "Karlebo uses the relative iter-2 TS-15 position and Gassum property trends. Fjerritslev is the top seal.",
         ],
     }
+    g["hobro_correction"] = patch.tolist()
+    g["seal_fallback"] = seal_fallback.tolist()
     g["interpolated_thickness"] = gap.tolist()
     for xy, horizons in picks.items():
         if len(horizons) == 2:
@@ -296,6 +315,7 @@ def main():
             "mid_reservoir_depth_m": float(mid[k]),
             "thickness_sd_m": float(tsd[k]),
             "interpolated_thickness": bool(gap[k]),
+            "hobro_correction": bool(patch[k]),
             "grid_i": k % nx,
             "grid_j": k // nx,
         }

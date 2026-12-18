@@ -1,8 +1,8 @@
 {
-  "extra_kwh": 33535.608200799674,
-  "mean_kw": 0.19141328881734973,
+  "extra_kwh": 417343.7078566775,
+  "mean_kw": 2.382098789136287,
   "efficiency": 0.7,
   "years": 20,
-  "combined_bhp_kwh": 20936201.773507256,
-  "control_bhp_kwh": 20902666.165306456
+  "combined_bhp_kwh": 32489972.814650763,
+  "control_bhp_kwh": 32072629.106794085
 }

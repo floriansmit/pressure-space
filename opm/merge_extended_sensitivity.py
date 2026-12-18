@@ -68,7 +68,7 @@ def main() -> None:
         "unresolved": result["unresolved"],
     }
     extended["limitations"] = [
-        "Well-tied Area C 2 km screening grid. Thorning thickness is interpolated where the horizons coincide.",
+        "Well-tied iter-2 grid. Local correction at Hobro and interpolated thickness where the Thorning horizons cross.",
         "Aarhus geothermal represents the Innargi/Kredsløb northern Skejby system; the wider three-facility city network is metadata only.",
         "Gassum, Thorning and Voldum are explicit downflank CO2 injection screening placements; plume migration and capillary trapping remain simplified.",
         "Karlebo is a proxy derived from the relative iter-2 TS-15 position between Fjerritslev and Gassum.",
@@ -80,9 +80,9 @@ def main() -> None:
             break
     else:
         model["reservoirs"].insert(0, extended)
-    model["model_version"] = "pressure-space-opm-well-tied-0.16.0"
+    model["model_version"] = "pressure-space-opm-iter2-tied-0.17.0"
     model["source_model_version"] = (
-        "Well-tied Area C Gassum and Vinding with Fjerritslev top seal and iter-2 Karlebo proxy"
+        "Well-tied Area C iter-2 Gassum and Vinding with local Fjerritslev fallback and Karlebo proxy"
     )
     model["ensemble_size"] = 60
     MODEL.write_text(json.dumps(model, separators=(",", ":")), encoding="utf-8")
@@ -116,10 +116,12 @@ def main() -> None:
         ),
         active_top_depth_m_range=span("depth_m"),
         gross_thickness_m_range=span("thickness_m"),
+        hobro_corrected_columns=sum(geology["hobro_correction"]),
+        original_seal_columns=sum(geology["seal_fallback"]),
         interpolated_active_columns=sum(p["interpolated_thickness"] for p in points),
         inactive_rule="Exclude top shallower than 800 m or reservoir or overburden interval below 20 m.",
     )
-    reference = ROOT / "opm/lhs-project-well-tied-v1/REFERENCE/REFERENCE.DATA"
+    reference = ROOT / "opm/lhs-project-iter2-tied-v2/REFERENCE/REFERENCE.DATA"
     shutil.copyfile(reference, ROOT / "dist/model/GASSUM_REFERENCE.DATA")
     manifest["wells"]["locations"] = [
         dict(name=name, opm_i=int(i), opm_j=int(j))
@@ -137,6 +139,7 @@ def main() -> None:
         if not s.startswith(
             (
                 "Thorning is",
+                "Well-tied Area C 2 km",
                 "No larger Bunter",
                 "Karlebo uses",
                 "The ensemble does",

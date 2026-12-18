@@ -244,7 +244,7 @@ cd /mnt/d/python/pressure-space
 bash opm/install-opm-ubuntu.sh
 ```
 
-The well-tied Area C grid has 46 × 49 × 6 cells (12,120 active).
+The well-tied Area C iter-2 grid has 46 × 49 × 6 cells (10,908 active).
 See the [grid assumptions](dist/model/MODEL_ASSUMPTIONS.md) for Hobro-1,
 the interpolated Thorning scenario and the Karlebo proxy.
 

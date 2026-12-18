@@ -15,20 +15,23 @@ approval or permitting.
 ## Geological grid
 
 - OPM Flow 2026.04 in `CO2STORE` mode with CO2 and H2O components.
-- The 46 × 49 × 6 grid has 2 km cells, 2,020 active columns and 12,120 active cells.
-- `opm/rebuild_buffer_grids.py` samples the nearest common XY location on the
-  original Area C Fjerritslev, Gassum and Vinding horizons within 1 km.
-  Requiring a distinct Karlebo pick previously displaced Gassum samples.
-- Eight well locations constrain Gassum top and base, with a 4 km taper.
-  Hobro-1 has a top of 2,344 m TVDSS and a 145 m interval. The ties describe
-  column inputs. OPM averages adjacent columns at shared corner nodes.
-- Top depths below 800 m in magnitude and reservoir or overburden intervals
-  under 20 m are excluded. Along the northeastern edge, mapped gross intervals
-  reach 853 m and lack nearby well control.
-- Where the horizons coincide around Thorning, linear interpolation of
-  surrounding thickness supplies a hypothetical reservoir for the injector.
-  Of 193 interpolated columns, 187 are active. A genuine pinchout remains
-  possible. Connectivity and pressure results here depend on this assumption.
+- The 46 × 49 × 6 grid has 2 km cells, 1,818 active columns and 10,908 active cells.
+- `opm/rebuild_buffer_grids.py` samples the nearest common XY position for
+  Area C iter-2 Gassum and Vinding within 2 km. Fjerritslev is sampled
+  independently. For 244 columns without an iter-2 seal pick within 1 km,
+  the original Area C seal supplies local control. 170 of these are active.
+- Eight well locations constrain top and base with a 4 km taper, extended to
+  8 km at Hobro-1. The input column there has a 2,344 m TVDSS top and 145 m
+  gross thickness. Shared OPM corner nodes average neighbouring columns.
+- Eight cells within 8 km of Hobro-1 exceeded 250 m gross thickness. Linear
+  interpolation of surrounding top and thickness precedes the well tie.
+  The former 97-column gap northeast of the well uses iter-2 paired picks.
+- Where the horizons cross at Thorning, 13 connected columns use interpolated
+  thickness. The injector assumes about 70 m. This is a hypothetical interval
+  and a real pinchout remains possible.
+- Columns with tops shallower than 800 m, gross thickness under 20 m or
+  seal-to-reservoir separation under 20 m are excluded. The northern edge
+  reaches 885 m gross thickness and requires further geological review.
 - The Karlebo proxy uses the relative position of iter-2 TS-15 between
   Fjerritslev and Gassum and Gassum property trends at its own midpoint.
   It has no separate flow simulation.

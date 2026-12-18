@@ -11,7 +11,7 @@ import subprocess
 import numpy as np
 from resdata.summary import Summary
 
-ROOT = Path("opm/lhs-project-well-tied-v1")
+ROOT = Path("opm/lhs-project-iter2-tied-v2")
 OUTPUT = Path("dist/data/skejby-cases.json")
 
 
@@ -24,7 +24,7 @@ def pumping(summary, years):
     return float(np.dot(np.diff(injected, prepend=0), head) / (36 * 0.70))
 
 
-def compare(case):
+def compare(case, reuse=False):
     name = case["run_id"]
     original = ROOT / name / (name + ".DATA")
     assert hashlib.sha256(original.read_bytes()).hexdigest() == case["deck_sha256"]
@@ -33,17 +33,24 @@ def compare(case):
     wells = re.findall(pattern, source)
     assert {"THORNING", "VOLDUM", "INJ1"}.issubset(wells)
     control = re.sub(pattern, r"\1 GAS SHUT RATE 0 ", source)
-    folder = Path("opm/runs/skejby-well-tied") / name
+    folder = Path("opm/runs/skejby-iter2-tied-v2") / name
     folder.mkdir(parents=True, exist_ok=True)
     deck = folder / "CONTROL.DATA"
-    deck.write_text(control)
-    command = ["flow", deck.name, "--threads-per-process=1"]
-    if os.name == "nt":
-        command = ["wsl.exe", "-d", "Ubuntu-24.04", "--", *command]
-    with (folder / "flow.log").open("w") as log:
-        subprocess.run(
-            command, cwd=folder, stdout=log, stderr=subprocess.STDOUT, check=True
-        )
+    if reuse:
+        if (
+            deck.read_text() != control
+            or (folder / "CONTROL.UNSMRY").stat().st_mtime < deck.stat().st_mtime
+        ):
+            raise ValueError(f"Stale control for {name}")
+    else:
+        deck.write_text(control)
+        command = ["flow", deck.name, "--threads-per-process=1"]
+        if os.name == "nt":
+            command = ["wsl.exe", "-d", "Ubuntu-24.04", "--", *command]
+        with (folder / "flow.log").open("w") as log:
+            subprocess.run(
+                command, cwd=folder, stdout=log, stderr=subprocess.STDOUT, check=True
+            )
     combined = Summary(str(original.parent / "output" / (name + ".SMSPEC")))
     alone = Summary(str(folder / "CONTROL.SMSPEC"))
     for well in wells:
@@ -71,9 +78,16 @@ def compare(case):
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--reuse", action="store_true", help="Read already simulated matched controls"
+    )
+    args = parser.parse_args()
     cases = json.loads((ROOT / "manifest.json").read_text())["cases"]
     with ThreadPoolExecutor(max_workers=10) as pool:
-        results = dict(pool.map(compare, cases))
+        results = dict(pool.map(lambda c: compare(c, args.reuse), cases))
     lhs = [results[c["run_id"]] for c in cases if c["group"] == "expanded_lhs"]
     quantiles = {
         p: {
