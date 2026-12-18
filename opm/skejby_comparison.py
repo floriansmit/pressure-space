@@ -1,4 +1,5 @@
 """Compare each completed CO₂ case with its matched water-only doublet."""
+
 import hashlib
 import json
 import os
@@ -10,7 +11,7 @@ import subprocess
 import numpy as np
 from resdata.summary import Summary
 
-ROOT = Path("opm/lhs-project-iter2-three-site-v2")
+ROOT = Path("opm/lhs-project-well-tied-v1")
 OUTPUT = Path("dist/data/skejby-cases.json")
 
 
@@ -20,7 +21,7 @@ def pumping(summary, years):
     np.testing.assert_allclose(injected, produced, atol=5)
     np.testing.assert_allclose(injected[-1], 2400 * 365 * years, rtol=0.0001)
     head = summary.numpy_vector("WBHP:AARI") - summary.numpy_vector("WBHP:AARP")
-    return float(np.dot(np.diff(injected, prepend=0), head) / (36 * .70))
+    return float(np.dot(np.diff(injected, prepend=0), head) / (36 * 0.70))
 
 
 def compare(case):
@@ -32,7 +33,7 @@ def compare(case):
     wells = re.findall(pattern, source)
     assert {"THORNING", "VOLDUM", "INJ1"}.issubset(wells)
     control = re.sub(pattern, r"\1 GAS SHUT RATE 0 ", source)
-    folder = Path("opm/runs/skejby-controls") / name
+    folder = Path("opm/runs/skejby-well-tied") / name
     folder.mkdir(parents=True, exist_ok=True)
     deck = folder / "CONTROL.DATA"
     deck.write_text(control)
@@ -40,22 +41,47 @@ def compare(case):
     if os.name == "nt":
         command = ["wsl.exe", "-d", "Ubuntu-24.04", "--", *command]
     with (folder / "flow.log").open("w") as log:
-        subprocess.run(command, cwd=folder, stdout=log, stderr=subprocess.STDOUT, check=True)
+        subprocess.run(
+            command, cwd=folder, stdout=log, stderr=subprocess.STDOUT, check=True
+        )
     combined = Summary(str(original.parent / "output" / (name + ".SMSPEC")))
     alone = Summary(str(folder / "CONTROL.SMSPEC"))
     for well in wells:
         assert alone.numpy_vector("WGIT:" + well)[-1] == 0
     years = case["parameters"]["injection_years"]
-    delta = pumping(combined, years) - pumping(alone, years)
+    joint_kwh, control_kwh = pumping(combined, years), pumping(alone, years)
+    delta = joint_kwh - control_kwh
+    if name == "REFERENCE":
+        OUTPUT.with_name("skejby-pumping.json").write_text(
+            json.dumps(
+                dict(
+                    extra_kwh=delta,
+                    mean_kw=delta / (years * 365 * 24),
+                    efficiency=0.70,
+                    years=years,
+                    combined_bhp_kwh=joint_kwh,
+                    control_bhp_kwh=control_kwh,
+                ),
+                indent=2,
+                allow_nan=False,
+            )
+        )
     print(name, round(delta), flush=True)
-    return name, dict(extra_kwh=delta, mean_kw=delta/(years*365*24), years=years)
+    return name, dict(extra_kwh=delta, mean_kw=delta / (years * 365 * 24), years=years)
 
 
 if __name__ == "__main__":
     cases = json.loads((ROOT / "manifest.json").read_text())["cases"]
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=10) as pool:
         results = dict(pool.map(compare, cases))
     lhs = [results[c["run_id"]] for c in cases if c["group"] == "expanded_lhs"]
-    quantiles = {p: {k:float(np.percentile([r[k] for r in lhs], p)) for k in ("extra_kwh","mean_kw")}
-                 for p in (10,50,90)}
-    OUTPUT.write_text(json.dumps(dict(cases=results, quantiles=quantiles), indent=2, allow_nan=False))
+    quantiles = {
+        p: {
+            k: float(np.percentile([r[k] for r in lhs], p))
+            for k in ("extra_kwh", "mean_kw")
+        }
+        for p in (10, 50, 90)
+    }
+    OUTPUT.write_text(
+        json.dumps(dict(cases=results, quantiles=quantiles), indent=2, allow_nan=False)
+    )

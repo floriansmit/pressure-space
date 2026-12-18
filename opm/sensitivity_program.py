@@ -13,7 +13,7 @@ import numpy as np
 from build_deck import build_deck
 from lhs_experiment import DEFAULT_CONFIG, lhs
 
-ROOT = Path('opm/lhs-project-iter2-three-site-v2')
+ROOT = Path('opm/lhs-project-well-tied-v1')
 # Illustrative ranges, not fitted probability distributions.
 RANGES = {
     **{k: (v['min'], (v['min'] * v['max']) ** .5 if v['scale'] == 'log' else (v['min'] + v['max']) / 2, v['max'])
@@ -134,7 +134,7 @@ def run(root, workers, limit):
                 command = ['wsl.exe','-d','Ubuntu-24.04','--','flow',wsl_path(path),f'--output-dir={wsl_path(output)}']
             else:
                 command = ['flow',str(path.resolve()),f'--output-dir={output.resolve()}']
-            result=subprocess.run(command,stdout=log,stderr=subprocess.STDOUT)
+            result=subprocess.run(command+['--threads-per-process=1'],stdout=log,stderr=subprocess.STDOUT)
         ok=result.returncode==0 and (output/(case['run_id']+'.UNRST')).exists()
         (folder/('success.json' if ok else 'failure.json')).write_text(json.dumps(dict(returncode=result.returncode,deck_sha256=digest)))
         print(case['run_id'], 'OK' if ok else 'FAILED',flush=True)

@@ -75,7 +75,7 @@ function renderSkejby(){
   const signed=(value,digits)=>value.toLocaleString('en-GB',{signDisplay:'exceptZero',minimumFractionDigits:digits,maximumFractionDigits:digits});
   $('skejbyImpact').textContent=`${label} · ${signed(impact.mean_kw,2)} kW average · ${signed(impact.extra_kwh/1000,1)} MWh over operation · ${signed(cost,0)} € electricity cost change.`;
 }
-fetch('data/skejby-cases.json').then(response=>{
+fetch('data/skejby-cases.json',{cache:'no-store'}).then(response=>{
   if(!response.ok)throw Error('Missing comparison');
   return response.json();
 }).then(data=>{

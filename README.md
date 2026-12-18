@@ -35,9 +35,7 @@ quantiles with 35 paired parameter experiments. The dimensions cover mapped
 permeability, porosity, gross thickness, Kv/Kh, rock compressibility,
 regional edge pore-volume support and categorical fault state.
 
-The interface presents only Gassum and Bunter Sandstone. Gassum is the expanded
-OPM sensitivity dataset; Bunter remains the analytical reference screening
-model. Relative-permeability, capillary-pressure and salinity results remain
+The interface presents the Gassum OPM dataset and a Karlebo screening proxy. Relative-permeability, capillary-pressure and salinity results remain
 subject to the limitations documented in the sensitivity programme.
 
 See [LHS setup, commands and limitations](opm/LHS_README.md).
@@ -51,8 +49,7 @@ See [LHS setup, commands and limitations](opm/LHS_README.md).
 - The OPM grid uses the DECODE EarthVision Top Gassum and Top Vinding surfaces.
   Gassum sand porosity is calculated from a robust depth trend fitted to the
   supplied wells at mid-reservoir TVDSS; permeability is calculated from 1,072
-  paired PHIE–PERM_GEUS sand samples. Net-to-gross remains spatially sampled
-  from the 500 m property model.
+  paired PHIE–PERM_GEUS sand samples. Net-to-gross is fixed at 0.72.
 - Shared-node `COORD`/`ZCORN` corner-point geometry keeps neighbouring cells
   hydraulically connected across mapped structural relief and avoids artificial
   stair-step pressure channels.
@@ -89,9 +86,7 @@ See [LHS setup, commands and limitations](opm/LHS_README.md).
 - Beta and Zeta can each be screened at 1, 2, or 3 Mt CO2/year. The browser
   superposes their 1 Mt/year OPM response increments on Alpha; this is a fast
   screening approximation rather than a fully coupled nonlinear combination.
-- Gassum is screened against the 800 m supercritical-CO2 depth rule. Bunter is
-  retained as the comparison formation; other formations are intentionally
-  excluded from the published selector.
+- Gassum is screened against the 800 m supercritical-CO2 depth rule.
 - The Decision economics panel is a transparent site screen: average completion
   depth drives a simplified injector/monitoring-well CAPEX, geology quality
   reduces the fraction of injected CO₂ counted as safely stored, and rate,
@@ -230,8 +225,12 @@ flow opm/runs/GASSUM_BASE.DATA --output-dir=opm/runs/output
 To run the repository’s ensemble workflow:
 
 ```bash
-cd /mnt/d/python/pressure-space/opm
-python3 run_interference_scenarios.py
+cd /mnt/d/python/pressure-space
+python3 opm/sensitivity_program.py prepare
+python3 opm/sensitivity_program.py run --workers 12
+python3 opm/process_sensitivity.py
+python3 opm/merge_extended_sensitivity.py
+python3 opm/skejby_comparison.py
 ```
 
 If the repository is stored on another Windows drive, replace `/mnt/d` with
@@ -245,10 +244,9 @@ cd /mnt/d/python/pressure-space
 bash opm/install-opm-ubuntu.sh
 ```
 
-The current buffered grid has 18 × 19 × 6 cells (1,884 active). After
-installation, the generated OPM cases can be used to reproduce the 95-case
-buffered sensitivity run. No larger Bunter horizon was supplied; its dashboard
-extension is explicitly a nearest-neighbour screening proxy.
+The well-tied Area C grid has 46 × 49 × 6 cells (12,120 active).
+See the [grid assumptions](dist/model/MODEL_ASSUMPTIONS.md) for Hobro-1,
+the interpolated Thorning scenario and the Karlebo proxy.
 
 The published run dataset is the processed, browser-ready output in
 `dist/data/sensitivity-pressure.json` and the merged `gassum` entry in

@@ -21,7 +21,7 @@ const document={getElementById:id=>nodes.get(id)??null,createElement:()=>new Ele
 const context={document,window:{addEventListener(){}},devicePixelRatio:1,console,Map,Math,Number,String,Boolean,Array,Option:function(text,value){return{text,value}},setTimeout,clearTimeout,setInterval,clearInterval,
   fetch:async url=>{const filename=path.join(root,'dist',url.split('?')[0]);return{ok:fs.existsSync(filename),json:async()=>JSON.parse(fs.readFileSync(filename,'utf8'))}}};
 vm.createContext(context);
-for(const script of ['app.js','sensitivity.js','economics.js'])vm.runInContext(fs.readFileSync(path.join(root,'dist',script),'utf8'),context,{filename:script});
+for(const script of ['app.js','sensitivity.js','economics.js','fixes.js'])vm.runInContext(fs.readFileSync(path.join(root,'dist',script),'utf8'),context,{filename:script});
 (async()=>{
   // Fetch chains and async populate wrappers finish in microtasks.
   await new Promise(resolve=>setTimeout(resolve,50));
@@ -31,6 +31,13 @@ for(const script of ['app.js','sensitivity.js','economics.js'])vm.runInContext(f
   assert.equal(state.reservoir.is_sensitivity,true);
   assert.equal(vm.runInContext('sensitivityState.data.paired.length',context),35);
   assert(nodes.get('sensitivityControls'));
+  const rows=context.surfaceRows(state.reservoir.points);
+  assert.equal(rows.length,49);
+  assert(rows.some(row=>row.has(45)));
+  assert.equal(state.reservoir.points.filter(p=>p.interpolated_thickness).length,187);
+  const sparse=context.surfaceRows([{grid_i:2,grid_j:2},{grid_i:0,grid_j:0}]);
+  assert.equal(sparse[1].size,0);
+  assert.equal(sparse[2].get(2).index,0);
   assert.match(nodes.get('econStored').textContent,/Mt/);
   assert.match(nodes.get('econProfit').textContent,/€/);
   for(const year of [0,1,12,20,45,60])assert(Number.isFinite(context.pressureAt(state.reservoir.points[Math.min(100,state.reservoir.points.length-1)],year)));

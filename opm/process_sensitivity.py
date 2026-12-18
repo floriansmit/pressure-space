@@ -10,7 +10,7 @@ except ModuleNotFoundError:
     from resdata.resfile import ResdataFile as ERst
     from resdata.summary import Summary as ESmry
 
-ROOT=Path('opm/lhs-project-iter2-three-site-v2')
+ROOT=Path('opm/lhs-project-well-tied-v1')
 OUT=Path('dist/data/sensitivity-pressure.json')
 YEARS=[1,5,10,15,20,25,30,35,40,45,50,55,60]
 
@@ -38,7 +38,10 @@ def main():
             if values.size!=active.sum():raise ValueError(name+' active count')
             full=np.zeros(active.size);full[active]=values
             return full.reshape(nz,ny*nx)
-        get_pressure=lambda report: rst.iget_named_kw('PRESSURE', report)
+        def get_pressure(report):
+            if hasattr(rst, 'iget_named_kw'):
+                return rst.iget_named_kw('PRESSURE', report).numpy_view().copy()
+            return rst['PRESSURE', report]
         initial=expand(get_pressure(0))
         pressure=np.stack([(expand(get_pressure(year))-initial).mean(axis=0)[indices] for year in YEARS])
         if case['group']=='expanded_lhs':samples.append(pressure)
@@ -47,8 +50,9 @@ def main():
         injection={}
         for key in summary.keys():
             if key.startswith('WGIT:'):
-                values=np.asarray([node.value for node in summary[key]],dtype=float);injection[key]=float(values[-1])
-        if not injection or max(injection.values())<=0:raise ValueError(name+' no actual gas injection')
+                values = summary.numpy_vector(key) if hasattr(summary, 'numpy_vector') else summary[key]
+                injection[key] = float(values[-1])
+        if not all(np.isfinite(injection.get("WGIT:"+w,0)) and injection.get("WGIT:"+w,0)>0 for w in ("INJ1","VOLDUM","THORNING")):raise ValueError(name+' no actual gas injection')
         density=re.search(r'The surface density of CO2 is ([0-9.]+)',(folder/'flow.log').read_text())
         if not density:raise ValueError(name+' missing CO2 surface density')
         actual_mass=sum(injection.values())*float(density.group(1))/1e9
@@ -57,7 +61,7 @@ def main():
     quantiles=np.quantile(samples,[.1,.5,.9],axis=0).transpose(2,1,0)
     for p,q in zip(points,quantiles):p['pressure_bar']=q.round(5).tolist()
     reservoir=dict(id='gassum_expanded',name='Gassum · expanded sensitivity',assessment_type='deep_geothermal',is_opm_result=True,is_lhs=True,is_sensitivity=True,
-                   reference_injector=base['reference_injector'],ensemble_size=len(samples),times_years=YEARS,points=points)
+                   reference_injector={k:base['storage_projects'][0][k] for k in ('lon','lat')},ensemble_size=len(samples),times_years=YEARS,points=points)
     result=dict(reservoir=reservoir,paired=paired,ranges=manifest['ranges'],reference=manifest['reference'],qa=qa,
                 methodology='Ascending cell-wise quantiles of layer-averaged pressure changes, relative to each run initial state. Paired cases change one parameter only. No corner double multiplication. Drainage Corey curves; no hysteresis. Illustrative uncalibrated ranges.',
                 unresolved=['Regional geothermal operating histories and doublet geometry','Stenlille methane PVT, cushion gas and cycling schedule','Verified coordinates and domain coverage for all regional sites'])

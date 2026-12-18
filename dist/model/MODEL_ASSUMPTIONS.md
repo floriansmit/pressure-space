@@ -15,36 +15,33 @@ approval or permitting.
 ## Geological grid
 
 - OPM Flow 2026.04 in `CO2STORE` mode with CO2 and H2O components.
-- Continuous corner-point grid: 18 × 19 × 6, with 342 surface cells and
-  1,884 active cells.
-- Horizontal cell dimensions: 5,000 × 5,000 m regional screening cells.
-- The top of every column is the Area C EarthVision Top Gassum horizon. Active
-  top depths and interval thicknesses are resampled from the supplied ordered
-  Top Fjerritslev–Top Gassum–Top Vinding triplets.
-- Each column is divided into six equal-thickness layers.
-- Cell-centre horizons are averaged to shared structural nodes and written as
-  `COORD`/`ZCORN`. Adjacent columns therefore share the same face geometry;
-  steep structure does not create artificial gaps between Cartesian columns.
-- The Aarhus geothermal site is supported by the ordered horizon samples.
-- Thorning is promoted as a labelled screening proxy even though its nearest
-  ordered source sample is approximately 7.3 km away.
-
-The compact input is stored in `opm/data/gassum-geological-grid.json`. The
-exporter `opm/export_geological_grid.py` combines the EarthVision architecture,
-the well-calibrated Gassum sand trend and the 500 m net-to-gross, temperature
-and thickness-uncertainty fields.
+- The 46 × 49 × 6 grid has 2 km cells, 2,020 active columns and 12,120 active cells.
+- `opm/rebuild_buffer_grids.py` samples the nearest common XY location on the
+  original Area C Fjerritslev, Gassum and Vinding horizons within 1 km.
+  Requiring a distinct Karlebo pick previously displaced Gassum samples.
+- Eight well locations constrain Gassum top and base, with a 4 km taper.
+  Hobro-1 has a top of 2,344 m TVDSS and a 145 m interval. The ties describe
+  column inputs. OPM averages adjacent columns at shared corner nodes.
+- Top depths below 800 m in magnitude and reservoir or overburden intervals
+  under 20 m are excluded. Along the northeastern edge, mapped gross intervals
+  reach 853 m and lack nearby well control.
+- Where the horizons coincide around Thorning, linear interpolation of
+  surrounding thickness supplies a hypothetical reservoir for the injector.
+  Of 193 interpolated columns, 187 are active. A genuine pinchout remains
+  possible. Connectivity and pressure results here depend on this assumption.
+- The Karlebo proxy uses the relative position of iter-2 TS-15 between
+  Fjerritslev and Gassum and Gassum property trends at its own midpoint.
+  It has no separate flow simulation.
 
 ## Rock and fluid inputs
 
-- Spatial porosity: approximately 0.198–0.300 in active cells.
-- Spatial horizontal permeability: approximately 110–1,670 mD in active cells.
-- Spatial net-to-gross: approximately 0.365–0.561.
-- Vertical permeability: 10% of local horizontal permeability.
-- Rock compressibility: 5×10^-5 bar^-1 at a 200 bar reference pressure.
+- Spatial porosity: approximately 0.120–0.300 in active cells.
+- Spatial horizontal permeability: approximately 14–1,670 mD in active cells.
+- Uniform net-to-gross of 0.72.
+- Vertical permeability: 5.48% of local horizontal permeability in the reference case.
+- Rock compressibility: 4×10^-5 bar^-1 at a 200 bar reference pressure.
 - Initial pressure: 180 bar at the 1,800 m datum, initialized hydrostatically.
-- OPM uses the regional median mapped temperature, approximately 50.9 °C. The
-  full lateral temperature field remains visible data but is not a lateral
-  thermal-flow simulation.
+- OPM uses a uniform 60 °C in the reference case. The sensitivity range is 40–80 °C.
 - Relative-permeability and capillary-pressure tables are included verbatim in
   the downloadable reference deck.
 
@@ -77,23 +74,11 @@ fit diagnostics and limits are in
 
 ## Boundary conditions
 
-Four operations multiply the pore volume of west, east, south and north edge
-cell sets by 1,000,000. This approximates a large connected regional aquifer;
-it is not an explicit aquifer model or a calibrated fixed-pressure boundary.
-The model top and base are no-flow boundaries.
+The lateral pore volume multiplier ranges from 1 to 1,000,000 with a reference of 1,000. Corners receive one multiplier. The model top and base are no-flow boundaries.
 
 ## Geological uncertainty ensemble
 
-Every realization preserves the mapped spatial patterns. The nine-run L9
-design combines:
-
-- permeability multipliers of exp(-0.7), 1 and exp(+0.7);
-- porosity multipliers of 0.9, 1.0 and 1.1; and
-- gross-thickness adjustments of -1, 0 and +1 mapped thickness standard
-  deviation.
-
-These are screening perturbations around the geological model, not nine
-history-matched realizations.
+The 60 joint cases vary rock, fluid, boundary and operating parameters. Thickness uncertainty is 15% with a 10 m minimum.
 
 The P10/P50/P90 selector also changes the geological property maps. Porosity
 shows the 0.9/1.0/1.1 multiplier levels, permeability shows the
@@ -103,9 +88,7 @@ P10–P90 range, so changes in colour represent actual changes in value rather
 than legend rescaling. Top depth remains fixed because structural uncertainty
 is not included.
 
-These property maps are marginal input percentiles. Pressure and gas saturation
-are cell-wise output quantiles across all nine L9 runs, so a P10 property map is
-not necessarily the single realization that produces pressure P10 everywhere.
+Property maps show marginal inputs. Pressure maps show cell-wise quantiles of layer averages over the 60 joint runs.
 
 ## Fault representation
 
@@ -125,28 +108,25 @@ These are scenario multipliers, not measured fault transmissibilities.
 
 | Project | OPM cell | Browser reference |
 | --- | --- | --- |
-| Storage Alpha | I=21, J=14 | Reference injector |
-| Storage Beta | I=19, J=11 | South-west project |
-| Storage Zeta | I=30, J=5 | Cell 192 |
+| Gassum | I=28, J=31 | CO₂ |
+| Thorning | I=10, J=15 | CO₂ on interpolated thickness |
+| Voldum | I=36, J=20 | CO₂ |
+| Skejby | I=33 and 34, J=11 | Production and reinjection |
 
 - Wells are completed in all six layers.
 - Maximum bottom-hole pressure: 285 bar.
 - Unit-response rate: 1 Mt CO2/year.
 - Rate conversion assumes 1.87 kg/Sm3, giving 1,464,091 Sm3/day per Mt/year.
-- Simulation begins 1 January 2027. Separate cases inject for 5, 10, 20, 30
-  or 40 years, shut in all active injectors, and continue through year 60.
+- Simulation begins 1 January 2027. Injection durations span 10–30 years.
   Published response years are 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50,
   55 and 60.
 - The browser linearly interpolates between published OPM response years.
-- Both pressure and SGAS are read from the explicit schedule selected in the
-  interface, including the post-injection period. Durations between the five
-  simulated schedules are intentionally unavailable rather than interpolated.
 
 ## Ensemble and browser calculations
 
 The published dataset contains 60 joint LHS plus 35 paired successful OPM
 simulations. Every case includes the Gassum CO₂ injector, a simplified Aarhus
-geothermal water doublet, and the Thorning CO₂ screening proxy. P10, P50 and
+geothermal water doublet, Voldum and the Thorning CO₂ screening proxy. P10, P50 and
 P90 are calculated across the 60 joint cases; paired cases drive the browser
 parameter selector.
 
@@ -159,12 +139,7 @@ permit-ready operating limits. The pressure constraint selected in the
 interface is a screening threshold, not a calibrated fracture-pressure or
 fault-reactivation limit.
 
-The published ensemble varies porosity, permeability, gross thickness and a
-shared all-fault transmissibility state. It does not evaluate sensitivity to
-relative-permeability or capillary-pressure functions, structural uncertainty,
-aquifer strength, fault-specific properties, PVT uncertainty, geomechanical
-parameters or well-performance uncertainty. Those omissions can materially
-change pressure propagation, injectivity and plume behaviour.
+Structural uncertainty and fault-specific properties remain untested.
 
 See `data/model-manifest.json`, `model/GASSUM_REFERENCE.DATA`, and the source
 under `opm/` for complete reproduction details.

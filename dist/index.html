@@ -20,7 +20,7 @@
     </header>
 
     <aside class="control-panel">
-      <section><p class="eyebrow">Reservoir screening</p><h2>Pressure space</h2><p class="panel-intro">Explore expanded OPM pressure sensitivity for Gassum and the Bunter Sandstone reference screening model.</p></section>
+      <section><p class="eyebrow">Reservoir screening</p><h2>Pressure space</h2><p class="panel-intro">Explore expanded OPM pressure sensitivity for Gassum and the Karlebo screening proxy.</p></section>
 
       <label class="field-label">Reservoir<select id="reservoirSelect" class="field-select"></select></label>
       <p id="depthScreen" class="depth-screen">Checking the 800 m supercritical CO₂ depth screen…</p>
@@ -208,27 +208,28 @@
 
     <div class="assumption-grid">
       <section><p class="eyebrow">Grid &amp; boundaries</p><dl>
-        <div><dt>Grid</dt><dd>18 × 19 × 6 corner-point · 1,884 active cells</dd></div>
-        <div><dt>Cell size</dt><dd>5,000 × 5,000 m regional screening grid</dd></div>
+        <div><dt>Grid</dt><dd>46 × 49 × 6 · 2 km · 12,120 active cells</dd></div>
+        <div><dt>Thorning</dt><dd>Interpolated thickness in 187 active columns where mapped horizons coincide</dd></div>
+        <div><dt>Cell size</dt><dd>2,000 × 2,000 m regional screening grid</dd></div>
         <div><dt>Reservoir top</dt><dd>Area C EarthVision Top Gassum · enlarged Aarhus–Thorning extent</dd></div>
-        <div><dt>Gross interval</dt><dd>Top Gassum–Top Vinding · up to 224 m</dd></div>
-        <div><dt>Lateral boundaries (W/E/N/S)</dt><dd>Boundary-cell pore volume × 1,000,000; approximate regional pressure buffering, not fixed pressure</dd></div>
+        <div><dt>Gross interval</dt><dd>Top Gassum–Top Vinding · 20–853 m · largest intervals at grid edge</dd></div>
+        <div><dt>Lateral boundaries (W/E/N/S)</dt><dd>Boundary-cell pore volume × 1,000 in reference case, approximate regional pressure buffering, not fixed pressure</dd></div>
         <div><dt>Top and base</dt><dd>No-flow (impermeable)</dd></div>
       </dl></section>
       <section><p class="eyebrow">Rock &amp; fluids</p><dl>
-        <div><dt>Horizontal permeability</dt><dd>Sand-calibrated 110–1,670 mD · log-space ensemble</dd></div>
-        <div><dt>Vertical permeability</dt><dd>0.1 × horizontal</dd></div>
-        <div><dt>Porosity</dt><dd>Depth-trend 0.198–0.300 · ±10% ensemble</dd></div>
+        <div><dt>Horizontal permeability</dt><dd>Sand-calibrated 14–1,670 mD · log-space ensemble</dd></div>
+        <div><dt>Vertical permeability</dt><dd>0.055 × horizontal in reference case</dd></div>
+        <div><dt>Porosity</dt><dd>Depth-trend 0.120–0.300 · ±10% ensemble</dd></div>
         <div><dt>Petrophysical basis</dt><dd>Vshale ≤0.40 well samples · mid-reservoir TVDSS</dd></div>
-        <div><dt>Net-to-gross</dt><dd>Mapped 0.365–0.561</dd></div>
-        <div><dt>Rock compressibility</dt><dd>5×10⁻⁵ bar⁻¹</dd></div>
-        <div><dt>Temperature</dt><dd>50.9 °C regional median</dd></div>
+        <div><dt>Net-to-gross</dt><dd>Uniform 0.72</dd></div>
+        <div><dt>Rock compressibility</dt><dd>4×10⁻⁵ bar⁻¹</dd></div>
+        <div><dt>Temperature</dt><dd>60 °C reference case</dd></div>
         <div><dt>Initial pressure</dt><dd>Hydrostatic, 180 bar at 1,800 m datum</dd></div>
       </dl></section>
       <section><p class="eyebrow">Operations</p><dl>
         <div><dt>Simulator</dt><dd>OPM Flow 2026.04 · CO2STORE</dd></div>
         <div><dt>Components</dt><dd>CO₂ + H₂O</dd></div>
-        <div><dt>Injection period</dt><dd>5 / 10 / 20 / 30 / 40 years · shut-in to year 60</dd></div>
+        <div><dt>Injection period</dt><dd>10–30 years · shut-in to year 60</dd></div>
         <div><dt>Maximum BHP</dt><dd>285 bar</dd></div>
         <div><dt>Completions</dt><dd>All six layers</dd></div>
         <div><dt>Reference rate</dt><dd>1 Mt/yr unit responses</dd></div>
@@ -239,7 +240,7 @@
         <div><dt>Property design</dt><dd>60-case randomized LHS + 35 paired cases</dd></div>
         <div><dt>OPM runs</dt><dd>95 successful Flow runs · 60 joint ensemble cases</dd></div>
         <div><dt>Published statistics</dt><dd>P10 / P50 / P90 · properties and results</dd></div>
-        <div><dt>Multi-project method</dt><dd>Unit-response superposition</dd></div>
+        <div><dt>Multi-project method</dt><dd>Joint three-site simulation with Skejby doublet</dd></div>
       </dl></section>
     </div>
 
@@ -254,9 +255,9 @@
     <form method="dialog"><button class="primary-button">Close</button></form>
   </dialog>
 
-  <script src="app.js?v=vertical-scale"></script>
+  <script src="app.js?v=well-tied-16"></script>
   <script src="sensitivity.js?v=2"></script>
-  <script src="economics.js?v=skejby-cdf"></script>
-  <script src="fixes.js?v=1"></script>
+  <script src="economics.js?v=well-tied-16"></script>
+  <script src="fixes.js?v=well-tied-16"></script>
 </body>
 </html>
