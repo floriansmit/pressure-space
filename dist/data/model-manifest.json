@@ -1,7 +1,7 @@
 {
   "schema_version": "1.2.0",
   "model_id": "pressure-space-gassum-screening",
-  "model_version": "pressure-space-opm-iter2-tied-0.17.0",
+  "model_version": "pressure-space-opm-iter2-tied-0.18.0",
   "simulator": {
     "name": "OPM Flow",
     "version": "2026.04",
@@ -19,7 +19,7 @@
       "ny": 49,
       "nz": 6,
       "surface_cells": 2254,
-      "active_cells": 10908
+      "active_cells": 11298
     },
     "cell_size_m": {
       "dx": 2000,
@@ -32,7 +32,7 @@
       4893.72
     ],
     "gross_thickness_m_range": [
-      20.06,
+      20.2,
       884.77
     ],
     "vertical_layers": "six equal subdivisions of each column's mapped gross interval",
@@ -40,7 +40,9 @@
     "inactive_rule": "Exclude top shallower than 800 m or reservoir or overburden interval below 20 m.",
     "interpolated_active_columns": 13,
     "hobro_corrected_columns": 8,
-    "original_seal_columns": 244
+    "original_seal_columns": 244,
+    "original_thickness_columns": 81,
+    "blended_thickness_columns": 36
   },
   "property_model": {
     "source": "Supplied Gassum well PHIE, Vshale and PERM_GEUS curves",
@@ -256,7 +258,7 @@
     "generator": "../../opm/build_deck.py",
     "ensemble_runner": "../../opm/sensitivity_program.py"
   },
-  "source_model_version": "Well-tied Area C iter-2 Gassum and Vinding with local Fjerritslev fallback and Karlebo proxy",
+  "source_model_version": "Well-tied Area C iter-2 Gassum and Vinding with original thickness south of Randers, local Fjerritslev fallback and Karlebo proxy",
   "expanded_sensitivity": {
     "cases": 95,
     "joint_lhs_cases": 60,

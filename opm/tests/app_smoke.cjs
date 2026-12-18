@@ -36,6 +36,15 @@ for(const script of ['app.js','sensitivity.js','economics.js','fixes.js'])vm.run
   assert(rows.some(row=>row.has(45)));
   assert.equal(state.reservoir.points.filter(p=>p.interpolated_thickness).length,13);
   assert.equal(state.reservoir.points.filter(p=>p.hobro_correction).length,8);
+  const inactive=state.reservoir.inactive_columns;
+  const full=state.reservoir.points.concat(inactive);
+  assert.equal(full.length,46*49);
+  assert(context.surfaceRows(full).every(row=>row.size===46));
+  assert.equal(full.filter(p=>p.original_thickness_weight===1).length,81);
+  assert.equal(full.filter(p=>p.original_thickness_weight===0.5).length,36);
+  assert.equal(inactive.filter(p=>p.original_thickness_weight===1).length,16);
+  assert(inactive.every(p=>p.inactive && !p.pressure_bar));
+  assert.equal(nodes.get('pressureMap').innerHTML.match(/class="inactive-cell"/g).length,inactive.length);
   const hobro=rows[33].get(15).point;
   assert.equal(hobro.depth_m,2344);
   assert.equal(hobro.thickness_m,145);

@@ -10,7 +10,7 @@ except ModuleNotFoundError:
     from resdata.resfile import ResdataFile as ERst
     from resdata.summary import Summary as ESmry
 
-ROOT=Path('opm/lhs-project-iter2-tied-v2')
+ROOT=Path('opm/lhs-project-randers-v3')
 OUT=Path('dist/data/sensitivity-pressure.json')
 YEARS=[1,5,10,15,20,25,30,35,40,45,50,55,60]
 

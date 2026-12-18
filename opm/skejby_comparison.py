@@ -11,7 +11,7 @@ import subprocess
 import numpy as np
 from resdata.summary import Summary
 
-ROOT = Path("opm/lhs-project-iter2-tied-v2")
+ROOT = Path("opm/lhs-project-randers-v3")
 OUTPUT = Path("dist/data/skejby-cases.json")
 
 
@@ -33,7 +33,7 @@ def compare(case, reuse=False):
     wells = re.findall(pattern, source)
     assert {"THORNING", "VOLDUM", "INJ1"}.issubset(wells)
     control = re.sub(pattern, r"\1 GAS SHUT RATE 0 ", source)
-    folder = Path("opm/runs/skejby-iter2-tied-v2") / name
+    folder = Path("opm/runs/skejby-randers-v3") / name
     folder.mkdir(parents=True, exist_ok=True)
     deck = folder / "CONTROL.DATA"
     if reuse:

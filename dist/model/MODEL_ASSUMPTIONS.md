@@ -15,11 +15,19 @@ approval or permitting.
 ## Geological grid
 
 - OPM Flow 2026.04 in `CO2STORE` mode with CO2 and H2O components.
-- The 46 × 49 × 6 grid has 2 km cells, 1,818 active columns and 10,908 active cells.
+- The 46 × 49 × 6 grid has 2 km cells, 1,883 active columns and 11,298 active cells.
 - `opm/rebuild_buffer_grids.py` samples the nearest common XY position for
   Area C iter-2 Gassum and Vinding within 2 km. Fjerritslev is sampled
   independently. For 244 columns without an iter-2 seal pick within 1 km,
-  the original Area C seal supplies local control. 170 of these are active.
+  the original Area C seal supplies local control. 181 of these are active.
+- South of Randers the original Area C gross interval replaces iter-2
+  thickness in 81 connected thin columns. The 36 adjacent perimeter columns
+  use a 50/50 blend. Reservoir tops and seal depths are unchanged. This
+  sensitivity assumes continuity without a local well tie. The seal filter
+  keeps 16 of the 81 columns inactive.
+- Dashed cells show inactive base geometry on the depth and thickness maps.
+  Grey cells on other layers have no simulated result. Display geometry is
+  excluded from the pressure arrays and receptor selection.
 - Eight well locations constrain top and base with a 4 km taper, extended to
   8 km at Hobro-1. The input column there has a 2,344 m TVDSS top and 145 m
   gross thickness. Shared OPM corner nodes average neighbouring columns.

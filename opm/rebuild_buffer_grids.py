@@ -14,7 +14,7 @@ CROP_BBOX = (9.15, 10.61, 56.03, 56.87)
 GRID_SPACING_M = 2_000.0
 sys.path.insert(0, str(OPM))
 from scipy.spatial import cKDTree
-from scipy.ndimage import label
+from scipy.ndimage import binary_dilation, label
 from scipy.interpolate import LinearNDInterpolator
 from build_regional_area_c import (
     CALIBRATION,
@@ -136,6 +136,24 @@ def main():
             np.exp(weights * np.log(thickness / gross[cell])) if gross[cell] > 0 else 1
         )
         gross[cell] = thickness
+    # Restrict the alternative isochore to the connected thin interval
+    # south of Randers, with a one-cell transition at its perimeter.
+    thin, _ = label((gross < 20).reshape(ny, nx))
+    seed = cKDTree(targets).query([563000, 6247000])[1]
+    region = thin.ravel()[seed]
+    core = thin == region
+    if not region or core.sum() != 81:
+        raise ValueError("Review changed Randers footprint before applying thickness")
+    rim = binary_dilation(core) & ~core
+    weight = core.ravel().astype(float) + 0.5 * rim.ravel()
+    local = weight > 0
+    dist, (original_top, original_base) = sample(
+        targets[local], HORIZON_ROOT / "Gassum Formation",
+        HORIZON_ROOT / "Vinding Formation")
+    original_gross = original_base - original_top
+    if dist.max() > 1000 or not np.all(original_gross >= 20):
+        raise ValueError("Insufficient original thickness support south of Randers")
+    gross[local] = (1 - weight[local]) * gross[local] + weight[local] * original_gross
     base_depth = top_depth + gross
     caprock = top_depth - fj_depth
     # Preserve the local TS-15 position within the seal-to-Gassum interval.
@@ -244,7 +262,7 @@ def main():
     g = {
         "schema_version": "1.2.0",
         "source": {
-            "geometry": "Area C iter-2 Gassum/Vinding, well-tied at 2 km. Local Hobro correction, interpolated Thorning inversion and original Area C seal where iter-2 lacks local control.",
+            "geometry": "Area C iter-2 Gassum/Vinding, well-tied at 2 km. Original Area C gross thickness south of Randers with one blended perimeter cell. Local Hobro correction, interpolated Thorning inversion and original Area C seal where iter-2 lacks local control.",
             "properties": "Area C resampled screening properties calibrated from Gassum wells",
             "crs": "EPSG:23032",
             "vertical_reference": "MSL",
@@ -282,6 +300,7 @@ def main():
             "Karlebo uses the relative iter-2 TS-15 position and Gassum property trends. Fjerritslev is the top seal.",
         ],
     }
+    g["original_thickness_weight"] = weight.tolist()
     g["hobro_correction"] = patch.tolist()
     g["seal_fallback"] = seal_fallback.tolist()
     g["interpolated_thickness"] = gap.tolist()
@@ -316,6 +335,7 @@ def main():
             "thickness_sd_m": float(tsd[k]),
             "interpolated_thickness": bool(gap[k]),
             "hobro_correction": bool(patch[k]),
+            "original_thickness_weight": float(weight[k]),
             "grid_i": k % nx,
             "grid_j": k // nx,
         }

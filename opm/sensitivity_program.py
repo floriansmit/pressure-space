@@ -13,7 +13,7 @@ import numpy as np
 from build_deck import build_deck
 from lhs_experiment import DEFAULT_CONFIG, lhs
 
-ROOT = Path('opm/lhs-project-iter2-tied-v2')
+ROOT = Path('opm/lhs-project-randers-v3')
 # Illustrative ranges, not fitted probability distributions.
 RANGES = {
     **{k: (v['min'], (v['min'] * v['max']) ** .5 if v['scale'] == 'log' else (v['min'] + v['max']) / 2, v['max'])
