@@ -97,9 +97,9 @@ render=function(){
     const decay=atStop>0.001?`${(100*(atStop-atEnd)/atStop).toFixed(1)}% pressure reduction from year ${stop} to 60`:'Pressure reduction ratio unavailable at near-zero shut-in pressure';
     const referenceNow=seriesValue(values.map(v=>[v]),state.year,0),delta=pressureAt(cell)-referenceNow;
     $('sensitivityDescription').textContent=description+` Selected cell: ${delta>=0?'+':''}${delta.toFixed(2)} bar versus reference; ${decay}. Delivered CO₂: ${c.actual_injected_co2_mt.toFixed(2)} Mt total (285 bar well-pressure ceiling).`;
-    $('mapTitle').textContent=`${layerLabels()[1]} · paired ${sensitivityState.level} · year ${state.year}`;
+    if(state.layer!=='containment')$('mapTitle').textContent=`${layerLabels()[1]} · paired ${sensitivityState.level} · year ${state.year}`;
     $('pressureValue').textContent=`${pressureAt(cell)>=0?'+':''}${pressureAt(cell).toFixed(2)} bar`;
-    $('sceneSurfaceCaption').textContent=`${layerLabels()[1]} · paired ${sensitivityState.level}`;
+    if(state.layer!=='containment')$('sceneSurfaceCaption').textContent=`${layerLabels()[1]} · paired ${sensitivityState.level}`;
   }
 };
 if(state.model)populateReservoirs();

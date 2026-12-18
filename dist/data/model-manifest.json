@@ -1,7 +1,7 @@
 {
   "schema_version": "1.2.0",
   "model_id": "pressure-space-gassum-screening",
-  "model_version": "pressure-space-opm-iter2-tied-0.18.0",
+  "model_version": "pressure-space-opm-connectivity-0.19.0",
   "simulator": {
     "name": "OPM Flow",
     "version": "2026.04",
@@ -19,7 +19,7 @@
       "ny": 49,
       "nz": 6,
       "surface_cells": 2254,
-      "active_cells": 11298
+      "active_cells": 12192
     },
     "cell_size_m": {
       "dx": 2000,
@@ -28,21 +28,29 @@
     "top_geometry": "DECODE EarthVision Top Gassum horizon",
     "base_geometry": "DECODE EarthVision Top Vinding horizon",
     "active_top_depth_m_range": [
-      829.35,
+      805.17,
       4893.72
     ],
     "gross_thickness_m_range": [
-      20.2,
+      0.05,
       884.77
     ],
     "vertical_layers": "six equal subdivisions of each column's mapped gross interval",
     "corner_geometry": "Cell-centre horizons are averaged to shared nodes; COORD/ZCORN faces are continuous between adjacent cells.",
-    "inactive_rule": "Exclude top shallower than 800 m or reservoir or overburden interval below 20 m.",
+    "inactive_rule": "Exclude invalid geometry, non-positive reservoir interval or non-positive permeability. Seal and injection limits do not block flow.",
     "interpolated_active_columns": 13,
     "hobro_corrected_columns": 8,
     "original_seal_columns": 244,
     "original_thickness_columns": 81,
-    "blended_thickness_columns": 36
+    "blended_thickness_columns": 104,
+    "injection_screen": {
+      "min_top_m": 800,
+      "min_gross_m": 20,
+      "min_seal_interval_m": 20,
+      "requires_local_iter2_seal": true,
+      "note": "Geometric screening only. No leakage or seal integrity prediction."
+    },
+    "eligible_columns": 1702
   },
   "property_model": {
     "source": "Supplied Gassum well PHIE, Vshale and PERM_GEUS curves",

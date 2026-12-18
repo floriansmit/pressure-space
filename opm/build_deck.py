@@ -170,7 +170,8 @@ def build_deck(
     geology = load_geology()
     nx, ny, nz = geology["nx"], geology["ny"], geology["nz"]
     top = geology["top_depth_m"]
-    gross = [max(5.0, value + thickness_sigma * sd)
+    # Keep thin connected intervals thin even in the reference case.
+    gross = [max(min(value, 5.0), value + thickness_sigma * sd) if value > 0 else 0.0
              for value, sd in zip(geology["gross_thickness_m"], geology["thickness_sd_m"])]
     coord, zcorn = corner_point_geometry(
         top, gross, nx, ny, nz, geology["dx_m"], geology["dy_m"],
@@ -200,6 +201,19 @@ def build_deck(
     thorning_i, thorning_j = named_site_cell("Thorning")
     voldum_i, voldum_j = named_site_cell("Voldum")
     aarhus_inj_i, aarhus_inj_j = min(nx, aarhus_i + 1), aarhus_j
+    gas_cells = [(alpha_i, alpha_j)]
+    if beta_rate_mt_yr > 0:
+        gas_cells.append((beta_i, beta_j))
+    if zeta_rate_mt_yr > 0:
+        gas_cells.append((zeta_i, zeta_j))
+    if include_thorning_co2:
+        gas_cells.append((thorning_i, thorning_j))
+    if include_voldum_co2:
+        gas_cells.append((voldum_i, voldum_j))
+    for i, j in gas_cells:
+        k = (j - 1) * nx + i - 1
+        if not active[k] or not geology["co2_eligible"][k] or gross[k] < 20:
+            raise ValueError(f"CO2 completion fails injection screen at ({i}, {j})")
     min_depth = min(top)
     max_depth = max(value + thickness for value, thickness in zip(top, gross))
     median_temperature = sorted(geology["temperature_c"])[len(geology["temperature_c"]) // 2]

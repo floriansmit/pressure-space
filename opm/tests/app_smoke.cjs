@@ -13,7 +13,7 @@ class Element{
 }
 const html=fs.readFileSync(path.join(root,'dist/index.html'),'utf8');
 for(const match of html.matchAll(/id="([^"]+)"/g))new Element(match[1]);
-const layers=['pressure','margin','co2','geothermal','depth','thickness','porosity','permeability'].map(layer=>{const e=new Element();e.dataset.layer=layer;return e});
+const layers=['pressure','margin','co2','geothermal','containment','depth','thickness','porosity','permeability'].map(layer=>{const e=new Element();e.dataset.layer=layer;return e});
 const percentiles=[10,50,90].map(p=>{const e=new Element();e.dataset.p=p;return e});
 const document={getElementById:id=>nodes.get(id)??null,createElement:()=>new Element(),
   querySelector:s=>s.startsWith('[data-layer=')?layers.find(e=>s.includes('"'+e.dataset.layer+'"')):new Element(),
@@ -36,15 +36,20 @@ for(const script of ['app.js','sensitivity.js','economics.js','fixes.js'])vm.run
   assert(rows.some(row=>row.has(45)));
   assert.equal(state.reservoir.points.filter(p=>p.interpolated_thickness).length,13);
   assert.equal(state.reservoir.points.filter(p=>p.hobro_correction).length,8);
-  const inactive=state.reservoir.inactive_columns;
-  const full=state.reservoir.points.concat(inactive);
-  assert.equal(full.length,46*49);
-  assert(context.surfaceRows(full).every(row=>row.size===46));
+  const full=state.reservoir.points;
+  assert.equal(full.length,2032);
+  assert(!state.reservoir.inactive_columns);
+  assert(full.every(p=>p.thickness_m>0&&p.pressure_bar.length===13));
   assert.equal(full.filter(p=>p.original_thickness_weight===1).length,81);
-  assert.equal(full.filter(p=>p.original_thickness_weight===0.5).length,36);
-  assert.equal(inactive.filter(p=>p.original_thickness_weight===1).length,16);
-  assert(inactive.every(p=>p.inactive && !p.pressure_bar));
-  assert.equal(nodes.get('pressureMap').innerHTML.match(/class="inactive-cell"/g).length,inactive.length);
+  assert.equal(full.filter(p=>p.original_thickness_weight>0&&p.original_thickness_weight<1).length,104);
+  assert.equal(full.filter(p=>p.original_thickness_weight===1&&p.seal_interval_m<20&&!p.co2_eligible).length,16);
+  assert(full.every(p=>p.co2_eligible===(p.seal_screen==='mapped'&&p.depth_m>=800&&p.thickness_m>=20)));
+  state.layer='containment';
+  context.render();
+  assert.equal(nodes.get('sealLegend').hidden,false);
+  assert.equal(nodes.get('pressureMap').innerHTML.match(/class="model-cell"/g).length,full.length);
+  assert(!nodes.get('pressureMap').innerHTML.includes('inactive-cell'));
+  state.layer='pressure';
   const hobro=rows[33].get(15).point;
   assert.equal(hobro.depth_m,2344);
   assert.equal(hobro.thickness_m,145);

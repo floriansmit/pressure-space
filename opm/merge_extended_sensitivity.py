@@ -47,15 +47,11 @@ def main() -> None:
             encoding="utf-8"
         )
     )
-    # Keep display geometry out of the OPM point index and pressure arrays.
-    extended["inactive_columns"] = [
-        dict(grid_i=k % geology["nx"], grid_j=k // geology["nx"],
-             lon=geology["longitude"][k], lat=geology["latitude"][k],
-             depth_m=geology["top_depth_m"][k], thickness_m=geology["gross_thickness_m"][k],
-             original_thickness_weight=geology["original_thickness_weight"][k],
-             inactive=True)
-        for k, active in enumerate(geology["active"]) if not active
-    ]
+    extended["injection_screen"] = {
+        "min_top_m": 800, "min_gross_m": 20, "min_seal_interval_m": 20,
+        "requires_local_iter2_seal": True,
+        "note": "Geometric screening only. No leakage or seal integrity prediction."
+    }
     skejby = next(
         site for site in geology["sites"] if site["name"] == "Aarhus geothermal"
     )
@@ -89,7 +85,7 @@ def main() -> None:
             break
     else:
         model["reservoirs"].insert(0, extended)
-    model["model_version"] = "pressure-space-opm-iter2-tied-0.18.0"
+    model["model_version"] = "pressure-space-opm-connectivity-0.19.0"
     model["source_model_version"] = (
         "Well-tied Area C iter-2 Gassum and Vinding with original thickness south of Randers, local Fjerritslev fallback and Karlebo proxy"
     )
@@ -126,13 +122,15 @@ def main() -> None:
         active_top_depth_m_range=span("depth_m"),
         gross_thickness_m_range=span("thickness_m"),
         original_thickness_columns=geology["original_thickness_weight"].count(1),
-        blended_thickness_columns=geology["original_thickness_weight"].count(0.5),
+        blended_thickness_columns=sum(0 < w < 1 for w in geology["original_thickness_weight"]),
         hobro_corrected_columns=sum(geology["hobro_correction"]),
         original_seal_columns=sum(geology["seal_fallback"]),
         interpolated_active_columns=sum(p["interpolated_thickness"] for p in points),
-        inactive_rule="Exclude top shallower than 800 m or reservoir or overburden interval below 20 m.",
+        inactive_rule="Exclude invalid geometry, non-positive reservoir interval or non-positive permeability. Seal and injection limits do not block flow.",
+        injection_screen=extended["injection_screen"],
+        eligible_columns=sum(geology["co2_eligible"]),
     )
-    reference = ROOT / "opm/lhs-project-randers-v3/REFERENCE/REFERENCE.DATA"
+    reference = ROOT / "opm/lhs-project-connectivity-v4/REFERENCE/REFERENCE.DATA"
     shutil.copyfile(reference, ROOT / "dist/model/GASSUM_REFERENCE.DATA")
     manifest["wells"]["locations"] = [
         dict(name=name, opm_i=int(i), opm_j=int(j))

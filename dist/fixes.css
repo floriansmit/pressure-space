@@ -17,7 +17,12 @@
 #legendLow { grid-area: low; align-self: end; }
 #legendCaption { grid-area: caption; line-height: 1.15; }
 .chart-limit{stroke:var(--red);stroke-width:1.8;stroke-dasharray:6 4;stroke-linecap:round;opacity:.98;vector-effect:non-scaling-stroke}
-#inactiveKey {grid-column:1/-1;line-height:1.15;font-size:10px}
-#inactiveKey[hidden] {display:none}
-#inactiveKey::before {content:"";display:inline-block;width:8px;height:8px;background:#848c94;margin-right:3px}
-#inactiveKey.geometry::before {background:transparent;border:1px dashed #fff}
+
+#scaleLegend[hidden],#sealLayer[hidden],#sealLegend[hidden],#sealDetail[hidden]{display:none}
+.seal-swatch{background:linear-gradient(135deg,#479c99 35%,#e0b15c 35% 65%,#dc7157 65%)}
+#sealLegend{position:absolute;right:6px;bottom:24px;padding:9px 10px;background:#111720ed;border:1px solid #43505d;color:#eef1f4;font-size:11px;line-height:1.55;pointer-events:none;z-index:4}
+#sealLegend small{color:#c3ccd4}
+#sealClasses i{display:inline-block;width:9px;height:9px;margin-right:6px}
+#sealDetail{padding:12px 18px;font-size:13px;border-bottom:1px solid #333b48}
+#sealDetail p{margin:5px 0;line-height:1.4}
+#sealDetail small{color:#abb6c4;line-height:1.4}

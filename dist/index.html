@@ -8,7 +8,7 @@
   <meta name="description" content="Interactive regional pressure-management screening for CO2 storage and geothermal operations.">
   <title>DECODE Pressure Space</title>
   <link rel="stylesheet" href="styles.css?v=0.12.6">
-  <link rel="stylesheet" href="fixes.css?v=iter2-tied-18">
+  <link rel="stylesheet" href="fixes.css?v=connectivity-19">
 </head>
 <body>
   <div class="app-shell">
@@ -56,6 +56,7 @@
       <section>
         <p class="eyebrow">Geological model</p>
         <div class="layer-list" role="group" aria-label="Geology layer">
+          <button id="sealLayer" class="layer-button" data-layer="containment"><i class="seal-swatch"></i><span><strong>Containment risk</strong><small>Seal interval · screening only</small></span></button>
           <button class="layer-button" data-layer="depth"><i class="depth-swatch"></i><span><strong>Reservoir depth</strong><small>Top surface · m TVDSS</small></span></button>
           <button class="layer-button" data-layer="thickness"><i class="thickness-swatch"></i><span><strong>Gross thickness</strong><small>Reservoir interval · m</small></span></button>
           <button class="layer-button" data-layer="permeability"><i class="perm-swatch"></i><span><strong>Permeability</strong><small>Well-calibrated φ–k · mD</small></span></button>
@@ -126,7 +127,8 @@
         <div id="osmAttribution" class="osm-attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a></div>
         <div class="map-search"><span aria-hidden="true">⌖</span><input id="searchInput" type="search" placeholder="Find project or reservoir cell" aria-label="Find project or reservoir cell"><button id="fitButton">Fit model</button></div>
         <div class="map-controls"><button id="zoomIn" type="button" aria-label="Zoom in">+</button><button id="zoomOut" type="button" aria-label="Zoom out">−</button><output id="zoomReadout">100%</output></div>
-        <div class="map-legend"><div><span id="legendLow">0</span><strong id="legendUnit">Δp · bar</strong><span id="legendHigh">25</span></div><i id="legendRamp"></i><small id="legendCaption">P50 analytical ensemble</small><small id="inactiveKey" hidden>Inactive</small></div>
+        <div id="sealLegend" hidden><strong>Seal screen</strong><div id="sealClasses"></div><small>Leakage not modelled</small></div>
+        <div class="map-legend" id="scaleLegend"><div><span id="legendLow">0</span><strong id="legendUnit">Δp · bar</strong><span id="legendHigh">25</span></div><i id="legendRamp"></i><small id="legendCaption">P50 analytical ensemble</small></div>
         <div class="map-key"><span><i class="storage-dot"></i>CO₂ storage</span><span><i class="geothermal-dot"></i>Geothermal</span><span><i class="well-dot"></i>Legacy well</span><span><i class="fault-line"></i>Supplied fault</span></div>
         <div id="mapTooltip" class="map-tooltip" hidden></div>
       </div>
@@ -139,6 +141,7 @@
 
     <aside class="detail-panel">
       <div class="detail-header"><div class="detail-icon">⌖</div><div><p>Selected receptor</p><h2 id="selectedName">GeoHeat North</h2></div></div>
+      <section id="sealDetail" hidden><strong id="sealStatus"></strong><p id="sealReason"></p><small>Static geometry screen only. Flow and CO₂ migration remain possible.</small></section>
       <section class="pressure-budget">
         <div><span>Pressure-space use</span><strong id="budgetValue">—</strong></div>
         <div class="budget-track"><i id="budgetBar"></i><b title="Pressure constraint"></b></div>
@@ -208,12 +211,13 @@
 
     <div class="assumption-grid">
       <section><p class="eyebrow">Grid &amp; boundaries</p><dl>
-        <div><dt>Grid</dt><dd>46 × 49 × 6 · 2 km · 11,298 active cells</dd></div>
-        <div><dt>Local correction</dt><dd>Original Area C thickness in 81 columns and a 50% blend in 36 neighbouring columns. Top depths unchanged.</dd></div>
+        <div><dt>Grid</dt><dd>46 × 49 × 6 · 2 km · 12,192 active cells</dd></div>
+        <div><dt>CO₂ well screen</dt><dd>Top ≥800 m, gross ≥20 m and local iter-2 seal separation ≥20 m. Fallback seal picks require review. The screen does not restrict lateral flow.</dd></div>
+        <div><dt>Local correction</dt><dd>Original Area C thickness in 81 columns and a smooth 6 km taper across 104 neighbouring columns. Top depths unchanged.</dd></div>
         <div><dt>Thorning</dt><dd>Interpolated thickness in 13 active columns where mapped horizons cross</dd></div>
         <div><dt>Cell size</dt><dd>2,000 × 2,000 m regional screening grid</dd></div>
         <div><dt>Reservoir top</dt><dd>Area C iter-2 · well-tied Top Gassum · enlarged Aarhus–Thorning extent</dd></div>
-        <div><dt>Gross interval</dt><dd>Top Gassum–Top Vinding · 20–885 m · largest intervals at grid edge</dd></div>
+        <div><dt>Gross interval</dt><dd>Top Gassum–Top Vinding · &lt;1–885 m · largest intervals at grid edge</dd></div>
         <div><dt>Lateral boundaries (W/E/N/S)</dt><dd>Boundary-cell pore volume × 1,000 in reference case, approximate regional pressure buffering, not fixed pressure</dd></div>
         <div><dt>Top and base</dt><dd>No-flow (impermeable)</dd></div>
       </dl></section>
@@ -256,9 +260,9 @@
     <form method="dialog"><button class="primary-button">Close</button></form>
   </dialog>
 
-  <script src="app.js?v=iter2-tied-18"></script>
-  <script src="sensitivity.js?v=2"></script>
-  <script src="economics.js?v=iter2-tied-18"></script>
-  <script src="fixes.js?v=iter2-tied-18"></script>
+  <script src="app.js?v=connectivity-19"></script>
+  <script src="sensitivity.js?v=19"></script>
+  <script src="economics.js?v=connectivity-19"></script>
+  <script src="fixes.js?v=connectivity-19"></script>
 </body>
 </html>

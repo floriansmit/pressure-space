@@ -14,7 +14,7 @@ CROP_BBOX = (9.15, 10.61, 56.03, 56.87)
 GRID_SPACING_M = 2_000.0
 sys.path.insert(0, str(OPM))
 from scipy.spatial import cKDTree
-from scipy.ndimage import binary_dilation, label
+from scipy.ndimage import distance_transform_edt, label
 from scipy.interpolate import LinearNDInterpolator
 from build_regional_area_c import (
     CALIBRATION,
@@ -137,21 +137,22 @@ def main():
         )
         gross[cell] = thickness
     # Restrict the alternative isochore to the connected thin interval
-    # south of Randers, with a one-cell transition at its perimeter.
+    # south of Randers, with a smooth 6 km transition at its perimeter.
     thin, _ = label((gross < 20).reshape(ny, nx))
     seed = cKDTree(targets).query([563000, 6247000])[1]
     region = thin.ravel()[seed]
     core = thin == region
     if not region or core.sum() != 81:
         raise ValueError("Review changed Randers footprint before applying thickness")
-    rim = binary_dilation(core) & ~core
-    weight = core.ravel().astype(float) + 0.5 * rim.ravel()
+    radius = distance_transform_edt(~core).ravel() * GRID_SPACING_M
+    u = np.clip(1 - radius / 6000, 0, 1)
+    weight = u * u * (3 - 2 * u)
     local = weight > 0
     dist, (original_top, original_base) = sample(
         targets[local], HORIZON_ROOT / "Gassum Formation",
         HORIZON_ROOT / "Vinding Formation")
     original_gross = original_base - original_top
-    if dist.max() > 1000 or not np.all(original_gross >= 20):
+    if dist.max() > 1000 or not np.all(original_gross > 0):
         raise ValueError("Insufficient original thickness support south of Randers")
     gross[local] = (1 - weight[local]) * gross[local] + weight[local] * original_gross
     base_depth = top_depth + gross
@@ -182,10 +183,14 @@ def main():
         & np.isfinite(base_depth)
         & np.isfinite(gross)
         & (base_depth > top_depth)
-        & (gross >= 20)
-        & (caprock >= 20)
-        & (top_depth >= 800)
+        & (top_depth > 0)
+        & (permeability > 0)
     )
+    # Containment is a static screen, independent of ACTNUM.
+    seal_screen = np.select(
+        [~np.isfinite(caprock) | (caprock <= 0), caprock < 20, seal_fallback],
+        ["unresolved", "thin", "fallback"], default="mapped")
+    eligible = valid & (gross >= 20) & (top_depth >= 800) & (seal_screen == "mapped")
     kar_valid = (
         (kd <= 1000)
         & np.isfinite(karlebo_top)
@@ -231,7 +236,7 @@ def main():
                 and CROP_BBOX[2] <= lat <= CROP_BBOX[3]
             )
             site["active_cell"] = bool(site["in_model_extent"] and valid[index])
-            site["co2_eligible"] = bool(site["active_cell"] and top_depth[index] >= 800)
+            site["co2_eligible"] = bool(site["in_model_extent"] and eligible[index])
         sites.append(site)
     sites.append(
         {
@@ -249,20 +254,22 @@ def main():
     voldum["i"], voldum["j"] = vi % nx + 1, vi // nx + 1
     voldum["in_model_extent"] = True
     voldum["active_cell"] = bool(valid[vi])
-    voldum["co2_eligible"] = bool(valid[vi] and top_depth[vi] >= 800)
+    voldum["co2_eligible"] = bool(eligible[vi])
     site_map = {s["name"]: s for s in sites}
     thorning = site_map["Thorning"]
     if not all(
         site_map[name]["active_cell"] for name in site_overrides.keys() | {"Voldum"}
     ):
         raise ValueError("Inactive operating site")
+    if not all(site_map[name]["co2_eligible"] for name in ("Gassum", "Thorning", "Voldum")):
+        raise ValueError("CO2 site fails injection screen")
     active = valid.astype(int).tolist()
     mid = top_depth + gross * 0.5
     tsd = np.maximum(np.maximum(gross, 0) * 0.15, 10)
     g = {
         "schema_version": "1.2.0",
         "source": {
-            "geometry": "Area C iter-2 Gassum/Vinding, well-tied at 2 km. Original Area C gross thickness south of Randers with one blended perimeter cell. Local Hobro correction, interpolated Thorning inversion and original Area C seal where iter-2 lacks local control.",
+            "geometry": "Area C iter-2 Gassum/Vinding, well-tied at 2 km. Original Area C gross thickness south of Randers with a 6 km smooth taper. Local Hobro correction, interpolated Thorning inversion and original Area C seal where iter-2 lacks local control.",
             "properties": "Area C resampled screening properties calibrated from Gassum wells",
             "crs": "EPSG:23032",
             "vertical_reference": "MSL",
@@ -295,11 +302,13 @@ def main():
         "sites": sites,
         "limitations": [
             "2 km regional screening grid; not history-matched or permit-ready.",
-            "Cells with non-positive or sub-threshold reservoir/caprock thickness are excluded.",
+            "Positive reservoir intervals transmit flow independently of the CO2 well screen. Seal separation is a proxy only.",
             "Gassum, Thorning and Voldum are downflank screening placements; plume migration and capillary trapping remain simplified proxies.",
             "Karlebo uses the relative iter-2 TS-15 position and Gassum property trends. Fjerritslev is the top seal.",
         ],
     }
+    g["co2_eligible"] = eligible.tolist()
+    g["seal_screen"] = seal_screen.tolist()
     g["original_thickness_weight"] = weight.tolist()
     g["hobro_correction"] = patch.tolist()
     g["seal_fallback"] = seal_fallback.tolist()
@@ -336,6 +345,9 @@ def main():
             "interpolated_thickness": bool(gap[k]),
             "hobro_correction": bool(patch[k]),
             "original_thickness_weight": float(weight[k]),
+            "co2_eligible": bool(eligible[k]),
+            "seal_screen": str(seal_screen[k]),
+            "seal_interval_m": float(caprock[k]),
             "grid_i": k % nx,
             "grid_j": k // nx,
         }
