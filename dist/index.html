@@ -8,7 +8,7 @@
   <meta name="description" content="Interactive regional pressure-management screening for CO2 storage and geothermal operations.">
   <title>DECODE Pressure Space</title>
   <link rel="stylesheet" href="styles.css?v=0.12.6">
-  <link rel="stylesheet" href="fixes.css?v=connectivity-19">
+  <link rel="stylesheet" href="fixes.css?v=plants-20">
 </head>
 <body>
   <div class="app-shell">
@@ -26,18 +26,19 @@
       <p id="depthScreen" class="depth-screen">Checking the 800 m supercritical CO₂ depth screen…</p>
 
       <section class="project-card">
-        <div class="project-card-top"><span class="project-icon">CO₂</span><div><strong>Storage Alpha</strong><small>Illustrative injection project</small></div><span class="status-badge">ACTIVE</span></div>
-        <label class="range-field"><span>Injection rate <output id="rateOutput">1.2 Mt/yr</output></span><input id="rateInput" type="range" min="0.2" max="3" step="0.1" value="1.2"></label>
+        <div class="project-card-top"><span class="project-icon">CO₂</span><div><strong>Storage Alpha</strong><small>Illustrative injection project</small></div><span id="alphaStatus" class="status-badge">ACTIVE</span></div>
+        <label class="range-field"><span>Injection rate <output id="rateOutput">1 Mt/yr</output></span><input id="rateInput" type="range" min="0.2" max="3" step="0.1" value="1"></label>
         <label class="range-field"><span>Operating duration <output id="durationOutput">20 yr</output></span><input id="durationInput" type="range" min="0" max="4" step="1" value="2" aria-label="OPM injection duration" aria-valuetext="20 years"><span class="duration-scale" aria-hidden="true"><small>5</small><small>10</small><small>20</small><small>30</small><small>40 yr</small></span></label>
       </section>
 
+      <p class="field-help" id="siteState" role="status"></p>
       <section class="project-card beta-card">
-        <div class="project-card-top"><span class="project-icon">CO₂</span><div><strong>Storage Beta</strong><small>Opposite side of the central fault set</small></div><label class="toggle"><input id="betaToggle" type="checkbox"><span></span></label></div>
+        <div class="project-card-top"><span class="project-icon">CO₂</span><div><strong>Storage Beta</strong><small>Switch injection on or off</small></div><label class="toggle"><input aria-label="Enable Beta injection" id="betaToggle" type="checkbox"><span></span></label></div>
         <div class="project-status"><label>Injection rate <select id="betaRate"><option value="1">1 Mt/yr</option><option value="2">2 Mt/yr</option><option value="3">3 Mt/yr</option></select></label><strong id="betaStatus">OFF</strong></div>
       </section>
 
       <section class="project-card zeta-card">
-        <div class="project-card-top"><span class="project-icon">CO₂</span><div><strong>Storage Zeta</strong><small>Located at model Cell 192</small></div><label class="toggle"><input id="zetaToggle" type="checkbox"><span></span></label></div>
+        <div class="project-card-top"><span class="project-icon">CO₂</span><div><strong>Storage Zeta</strong><small>Switch injection on or off</small></div><label class="toggle"><input aria-label="Enable Zeta injection" id="zetaToggle" type="checkbox"><span></span></label></div>
         <div class="project-status"><label>Injection rate <select id="zetaRate"><option value="1">1 Mt/yr</option><option value="2">2 Mt/yr</option><option value="3">3 Mt/yr</option></select></label><strong id="zetaStatus">OFF</strong></div>
       </section>
 
@@ -179,24 +180,32 @@
           <div class="economics-profit"><dt>Screening profit</dt><dd id="econProfit">—</dd></div>
         </dl>
         <p id="economicsNarrative" class="economics-narrative">Select a reservoir to calculate the site screen.</p>
-        <div id="skejbyPanel" hidden>
-          <strong>Skejby pumping electricity</strong>
-          <label class="field-label" id="skejbyRunLabel">Pumping comparison<select class="field-select" id="skejbyRun"><option value="">Selected ensemble percentile</option></select></label>
-          <p class="economics-narrative">Matched Skejby-only control · 100 m³/h · 70% pump efficiency</p>
-          <p id="skejbyImpact" aria-live="polite">Loading matched runs…</p>
-          <svg id="skejbyCdf" viewBox="0 0 300 158" width="100%" role="img" aria-labelledby="skejbyCdfTitle"></svg>
-          <p id="skejbyCdfSummary" class="economics-narrative"></p>
-        </div>
+        <div id="plantLinks" hidden><p class="eyebrow">Pumping electricity</p><div id="plantButtons"></div></div>
       </section>
       <footer><span class="status-dot"></span><span id="provenance">Loading provenance…</span></footer>
     </aside>
   </div>
 
+  <dialog id="plantDialog" aria-labelledby="plantName">
+    <form method="dialog"><button class="dialog-close" aria-label="Close">×</button></form>
+    <p class="eyebrow">Pumping electricity · CO₂ impact</p>
+    <h2 id="plantName"></h2>
+    <p id="plantContext"></p>
+    <div id="plantStats" aria-live="polite"></div>
+    <div class="plant-filters">
+      <label>Sort LHS runs<select id="plantSort"><option value="cdf">CDF · lowest first</option><option value="desc">CDF · highest first</option><option value="id">Run number</option></select></label>
+      <label>Comparison<select id="plantRun"></select></label>
+    </div>
+    <p id="plantRank"></p>
+    <svg id="plantPlot" role="img" aria-label="Cumulative distribution of pumping electricity change"></svg>
+    <p id="plantSummary"></p>
+    <p class="plant-note">Each run compares the same four doublets with and without CO₂ injection. Each circulates 100 m³/h at 70% pump efficiency. Negative values mean savings. The curve includes only the 60 LHS runs.</p>
+  </dialog>
   <dialog id="aboutDialog">
     <form method="dialog"><button class="dialog-close" aria-label="Close">×</button></form>
     <p class="eyebrow">Scientific boundary</p><h2>What this MVP can and cannot answer</h2>
-    <p>The Gassum view uses 60 successful joint OPM Flow 2026.04 <code>CO2STORE</code> simulations plus 35 paired sensitivity cases on the enlarged Area C grid. Every deck includes the Gassum CO₂ injector, a simplified Aarhus geothermal doublet, and the Thorning CO₂ screening proxy.</p>
-    <p>All 29 supplied fault traces are represented as one vertical transmissibility set through the six Gassum layers. Storage Alpha, Beta and Zeta are screening placements rather than optimized or permit-ready well locations; Zeta is fixed at model Cell 192.</p>
+    <p>The Gassum view uses 60 joint LHS and 33 reference or paired OPM runs for each of four Beta and Zeta settings. Alpha stays on. Each configuration includes four geothermal doublets. Plants B, C and D are hypothetical.</p>
+    <p>All 29 supplied fault traces are represented as one vertical transmissibility set through the six Gassum layers. Storage Alpha, Beta and Zeta are screening placements rather than optimized or permit-ready well locations; the switches select simulated schedules.</p>
     <p>The OPM ensemble uses the mapped Gassum–Vinding structure, a well-calibrated sand porosity depth trend, the observed porosity–permeability transform, and spatial net-to-gross. It remains a visualization proof of concept and regional screening model—not a history-matched pressure-capacity or permitting model. The displayed pressure constraint is user configured and illustrative, not a calibrated fracture-pressure, fault-reactivation or induced-seismicity threshold.</p>
     <p>The ensemble varies porosity, permeability, gross thickness and shared fault transmissibility, but it is not a comprehensive uncertainty study. Relative-permeability and capillary-pressure sensitivity, structural uncertainty, aquifer-strength sensitivity, fault-specific properties, PVT uncertainty, coupled geomechanics and well-performance uncertainty have not been evaluated. Results must not be interpreted as available storage capacity, a safe injection envelope or a forecast. Decisions require calibrated models, monitoring data and qualified reservoir and geomechanics review.</p>
     <button class="primary-button" onclick="document.getElementById('aboutDialog').close()">Understood</button>
@@ -242,10 +251,10 @@
       <section><p class="eyebrow">Faults &amp; ensemble</p><dl>
         <div><dt>Fault set</dt><dd>All 29 supplied traces</dd></div>
         <div><dt>Open / semi-open / closed</dt><dd>1.0 / 0.05 / 0.0001</dd></div>
-        <div><dt>Property design</dt><dd>60-case randomized LHS + 35 paired cases</dd></div>
-        <div><dt>OPM runs</dt><dd>95 successful Flow runs · 60 joint ensemble cases</dd></div>
+        <div><dt>Property design</dt><dd>60-case randomized LHS + 33 paired cases per setting</dd></div>
+        <div><dt>OPM runs</dt><dd>372 injection cases + 93 matched controls</dd></div>
         <div><dt>Published statistics</dt><dd>P10 / P50 / P90 · properties and results</dd></div>
-        <div><dt>Multi-project method</dt><dd>Joint three-site simulation with Skejby doublet</dd></div>
+        <div><dt>Multi-project method</dt><dd>Four injector configurations with four doublets</dd></div>
       </dl></section>
     </div>
 
@@ -260,9 +269,9 @@
     <form method="dialog"><button class="primary-button">Close</button></form>
   </dialog>
 
-  <script src="app.js?v=connectivity-19"></script>
-  <script src="sensitivity.js?v=19"></script>
-  <script src="economics.js?v=connectivity-19"></script>
-  <script src="fixes.js?v=connectivity-19"></script>
+  <script src="app.js?v=plants-20"></script>
+  <script src="sensitivity.js?v=20"></script>
+  <script src="economics.js?v=plants-20"></script>
+  <script src="fixes.js?v=plants-20"></script>
 </body>
 </html>

@@ -134,6 +134,9 @@ These are scenario multipliers, not measured fault transmissibilities.
 | Thorning | I=10, J=15 | CO₂ on interpolated thickness |
 | Voldum | I=36, J=20 | CO₂ |
 | Skejby | I=33 and 34, J=11 | Production and reinjection |
+| Randers | I=28 and 29, J=26 | Hypothetical doublet |
+| Viborg | I=9 and 10, J=25 | Hypothetical doublet |
+| Silkeborg | I=14 and 15, J=9 | Hypothetical doublet |
 
 - Wells are completed in all six layers.
 - Maximum bottom-hole pressure: 285 bar.
@@ -146,11 +149,19 @@ These are scenario multipliers, not measured fault transmissibilities.
 
 ## Ensemble and browser calculations
 
-The published dataset contains 60 joint LHS plus 35 paired successful OPM
-simulations. Every case includes the Gassum CO₂ injector, a simplified Aarhus
-geothermal water doublet, Voldum and the Thorning CO₂ screening proxy. P10, P50 and
-P90 are calculated across the 60 joint cases; paired cases drive the browser
-parameter selector.
+Four configurations independently simulate the 60 joint LHS draws and 33
+reference or paired cases. Alpha operates in each. Beta and Zeta each
+inject 1 Mt/year when enabled and zero when shut. Pressure at a shut well
+can reflect the other wells. The default configuration uses Alpha alone.
+
+Each simulation includes all four doublets at 2,400 m³/day per plant,
+with a producer near the marker and a reinjector one cell east. These
+are screening placements. Another 93 matched cases shut all gas wells.
+The popup subtracts each plant's water-only pumping estimate from its
+combined estimate. Energy in kWh is the sum of water volumes in m³ times
+injector minus producer bottom-hole pressure in bar divided by 36 and
+70% efficiency. This omits surface losses and thermal feedback. The
+60-run empirical CDF is sorted independently for each plant and setting.
 
 ## Important exclusions
 

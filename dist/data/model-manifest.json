@@ -1,7 +1,7 @@
 {
   "schema_version": "1.2.0",
   "model_id": "pressure-space-gassum-screening",
-  "model_version": "pressure-space-opm-connectivity-0.19.0",
+  "model_version": "pressure-space-opm-sites-0.20.0",
   "simulator": {
     "name": "OPM Flow",
     "version": "2026.04",
@@ -175,9 +175,39 @@
         "opm_j": 11
       },
       {
+        "name": "RANP",
+        "opm_i": 28,
+        "opm_j": 26
+      },
+      {
+        "name": "VIBP",
+        "opm_i": 9,
+        "opm_j": 25
+      },
+      {
+        "name": "SILP",
+        "opm_i": 14,
+        "opm_j": 9
+      },
+      {
         "name": "AARI",
         "opm_i": 34,
         "opm_j": 11
+      },
+      {
+        "name": "RANI",
+        "opm_i": 29,
+        "opm_j": 26
+      },
+      {
+        "name": "VIBI",
+        "opm_i": 10,
+        "opm_j": 25
+      },
+      {
+        "name": "SILI",
+        "opm_i": 15,
+        "opm_j": 9
       }
     ]
   },
@@ -207,23 +237,70 @@
     "post_injection_method": "Each duration is an explicit OPM injection-and-shut-in schedule; pressure and SGAS continue to be simulated through year 60."
   },
   "ensemble": {
-    "cases": 95,
     "joint_lhs_cases": 60,
-    "paired_cases": 35,
+    "paired_cases": 33,
+    "cases_per_mode": 93,
+    "modes": [
+      "00",
+      "10",
+      "01",
+      "11"
+    ],
+    "water_only_controls": 93,
+    "total_runs": 465,
     "grid": [
       46,
       49,
       6
     ],
-    "operations": [
-      "Gassum CO2",
-      "Thorning CO2",
-      "Voldum CO2",
-      "Aarhus geothermal Skejby doublet",
-      "Aarhus three-facility district-heating network"
-    ]
+    "doublets": {
+      "AAR": {
+        "producer": [
+          33,
+          11
+        ],
+        "injector": [
+          34,
+          11
+        ],
+        "rate_m3_day": 2400
+      },
+      "RAN": {
+        "producer": [
+          28,
+          26
+        ],
+        "injector": [
+          29,
+          26
+        ],
+        "rate_m3_day": 2400
+      },
+      "VIB": {
+        "producer": [
+          9,
+          25
+        ],
+        "injector": [
+          10,
+          25
+        ],
+        "rate_m3_day": 2400
+      },
+      "SIL": {
+        "producer": [
+          14,
+          9
+        ],
+        "injector": [
+          15,
+          9
+        ],
+        "rate_m3_day": 2400
+      }
+    }
   },
-  "browser_combination_method": "Joint three-injector simulations with Skejby. Browser adjustments are screening estimates.",
+  "browser_combination_method": "Direct OPM outputs. Two bits indicate Beta and Zeta. Alpha is always on.",
   "cross_section_export": {
     "format": "lazy binary packs",
     "shape": [
@@ -244,18 +321,11 @@
   },
   "percentile_semantics": "Ascending cell-wise quantiles of layer-averaged pressure changes, relative to each run initial state. Paired cases change one parameter only. No corner double multiplication. Drainage Corey curves; no hysteresis. Illustrative uncalibrated ranges.",
   "limitations": [
-    "The geological architecture and regional petrophysical fields are represented, but facies-scale heterogeneity and history matching are not.",
-    "The lateral boundary treatment is a screening approximation and has not been calibrated to regional aquifer support.",
-    "No coupled geomechanics, thermal coupling, stress-dependent fault behaviour or induced-seismicity probability is simulated.",
-    "The interface pressure constraint is user-configured and is not a calibrated fracture-pressure or fault-reactivation threshold.",
-    "This is a visualization proof of concept, not a validated pressure-capacity assessment; displayed headroom is not available storage capacity or a safe injection envelope.",
-    "Multi-project controls use linear unit-response superposition rather than a new fully coupled OPM run.",
-    "Project-rate and multi-project controls still use unit-response scaling/superposition rather than a new nonlinear OPM run for every combination.",
+    "Well-tied iter-2 grid. Local correction at Hobro and interpolated thickness where the Thorning horizons cross.",
     "Aarhus geothermal represents the Innargi/Kredsl\u00f8b northern Skejby system; the wider three-facility city network is metadata only.",
     "Gassum, Thorning and Voldum are explicit downflank CO2 injection screening placements; plume migration and capillary trapping remain simplified.",
     "Karlebo is a proxy derived from the relative iter-2 TS-15 position between Fjerritslev and Gassum.",
-    "The pressure response is from the 95-case OPM run set; geothermal water and Thorning CO2 are included in every deck.",
-    "Well-tied iter-2 grid. Local correction at Hobro and interpolated thickness where the Thorning horizons cross."
+    "All four doublets are simulated together. B, C and D are hypothetical. Electricity compares against matched runs with all gas injection shut."
   ],
   "artifacts": {
     "geological_grid": "../../opm/data/gassum-geological-grid.json",
@@ -264,24 +334,71 @@
     "reference_deck": "../model/GASSUM_REFERENCE.DATA",
     "technical_assumptions": "../model/MODEL_ASSUMPTIONS.md",
     "generator": "../../opm/build_deck.py",
-    "ensemble_runner": "../../opm/sensitivity_program.py"
+    "ensemble_runner": "../../opm/site_scenarios.py"
   },
   "source_model_version": "Well-tied Area C iter-2 Gassum and Vinding with original thickness south of Randers, local Fjerritslev fallback and Karlebo proxy",
   "expanded_sensitivity": {
-    "cases": 95,
     "joint_lhs_cases": 60,
-    "paired_cases": 35,
+    "paired_cases": 33,
+    "cases_per_mode": 93,
+    "modes": [
+      "00",
+      "10",
+      "01",
+      "11"
+    ],
+    "water_only_controls": 93,
+    "total_runs": 465,
     "grid": [
       46,
       49,
       6
     ],
-    "operations": [
-      "Gassum CO2",
-      "Thorning CO2",
-      "Voldum CO2",
-      "Aarhus geothermal Skejby doublet",
-      "Aarhus three-facility district-heating network"
-    ]
+    "doublets": {
+      "AAR": {
+        "producer": [
+          33,
+          11
+        ],
+        "injector": [
+          34,
+          11
+        ],
+        "rate_m3_day": 2400
+      },
+      "RAN": {
+        "producer": [
+          28,
+          26
+        ],
+        "injector": [
+          29,
+          26
+        ],
+        "rate_m3_day": 2400
+      },
+      "VIB": {
+        "producer": [
+          9,
+          25
+        ],
+        "injector": [
+          10,
+          25
+        ],
+        "rate_m3_day": 2400
+      },
+      "SIL": {
+        "producer": [
+          14,
+          9
+        ],
+        "injector": [
+          15,
+          9
+        ],
+        "rate_m3_day": 2400
+      }
+    }
   }
 }

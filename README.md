@@ -31,7 +31,7 @@ The reproducible workflow is available in
 [`opm/lhs_experiment.py`](opm/lhs_experiment.py). It prepares a 60-case
 sampling design and individual OPM Flow decks, with a serial and resumable
 workstation runner. The published Gassum view combines the joint 60-run LHS
-quantiles with 35 paired parameter experiments. The dimensions cover mapped
+quantiles with 33 reference and paired cases per injector configuration. The dimensions cover mapped
 permeability, porosity, gross thickness, Kv/Kh, rock compressibility,
 regional edge pore-volume support and categorical fault state.
 
@@ -43,9 +43,10 @@ See [LHS setup, commands and limitations](opm/LHS_README.md).
 ## What runs today
 
 - The Gassum view uses the completed enlarged-buffer sensitivity dataset: 60 joint
-  LHS runs plus 35 paired parameter experiments, all carried through year 60.
-- Every OPM case includes the Gassum CO₂ injector, a simplified Aarhus geothermal
-  doublet, and Thorning as an explicitly labelled CO₂ screening proxy.
+  LHS runs plus 33 reference and paired cases per injector configuration, all carried through year 60.
+- Alpha, Alpha + Beta, Alpha + Zeta and all three injectors each have
+  a dedicated ensemble. Four geothermal doublets operate together. Each
+  plant's electricity is compared with the same realization without CO₂.
 - The OPM grid uses the DECODE EarthVision Top Gassum and Top Vinding surfaces.
   Gassum sand porosity is calculated from a robust depth trend fitted to the
   supplied wells at mid-reservoir TVDSS; permeability is calculated from 1,072
@@ -227,10 +228,8 @@ To run the repository’s ensemble workflow:
 ```bash
 cd /mnt/d/python/pressure-space
 python3 opm/sensitivity_program.py prepare
-python3 opm/sensitivity_program.py run --workers 12
-python3 opm/process_sensitivity.py
-python3 opm/merge_extended_sensitivity.py
-python3 opm/skejby_comparison.py
+python3 opm/site_scenarios.py
+python3 opm/export_site_scenarios.py
 ```
 
 If the repository is stored on another Windows drive, replace `/mnt/d` with
@@ -250,9 +249,9 @@ the interpolated Thorning scenario and the Karlebo proxy.
 
 The published run dataset is the processed, browser-ready output in
 `dist/data/sensitivity-pressure.json` and the merged `gassum` entry in
-`dist/data/pressure-model.json`. Raw restart files remain local because the
-95-run OPM output is approximately 1.7 GB and is not suitable for a GitHub
-repository or Pages artifact.
+`dist/data/pressure-model.json`. The three additional settings load from `dist/data/sites-{10,01,11}.json`.
+Run the export with NumPy and resdata installed. The 465 raw Flow outputs
+remain local. Keep the existing prepared source decks when resuming.
 
 ## Area C regional pressure-interference model
 

@@ -8,8 +8,50 @@ const sensitivityLabels = {
   irreducible_water:'Irreducible water saturation', gas_endpoint:'Gas relative-permeability endpoint',
   water_exponent:'Water Corey exponent', gas_exponent:'Gas Corey exponent', capillary_pressure_bar:'Capillary pressure scale (bar)',
   rate_mt_yr:'Alpha injection (Mt/year)', injection_years:'Injection duration (years)',
-  beta_rate_mt_yr:'Beta injection (Mt/year)', zeta_rate_mt_yr:'Zeta injection (Mt/year)', fault_state:'Fault state', dissolution_enabled:'CO₂ dissolution in brine'
+  fault_state:'Fault state'
 };
+const siteCache=new Map();
+let sitePending=false;
+function siteLabel(){
+  return ['Alpha',state.betaEnabled?'Beta':'',state.zetaEnabled?'Zeta':''].filter(Boolean).join(' + ');
+}
+function siteControls(){
+  const g=state.reservoir?.is_sensitivity;
+  for(const name of ['beta','zeta']){
+    $(name+'Toggle').checked=!!g&&state[name+'Enabled'];
+    $(name+'Toggle').disabled=sitePending||!g;
+    $(name+'Rate').disabled=true;
+  }
+  for(const id of ['rateInput','durationInput','faultState'])$(id).disabled=!!g;
+  $('siteState').hidden=!g;
+
+}
+async function switchSites(name,checked){
+  if(sitePending||!state.reservoir.is_sensitivity)return;
+  const r=state.reservoir;
+  const mode=['beta','zeta'].map(k=>Number(k===name?checked:state[k+'Enabled'])).join('');
+  sitePending=true;siteControls();
+  $('siteState').textContent='Loading simulated configuration…';
+  try{
+    if(!siteCache.has(mode)){
+      const response=await fetch('data/sites-'+mode+'.json?v=20',{cache:'no-store'});
+      if(!response.ok)throw Error('Missing scenario');
+      const data=await response.json();
+      if(data.mode!==mode||data.version!==state.model.model_version||data.pressure.length!==r.points.length||!data.power)throw Error('Mismatched scenario');
+      siteCache.set(mode,data);
+    }
+    const data=siteCache.get(mode);
+    r.points.forEach((point,i)=>point.pressure_bar=data.pressure[i]);
+    sensitivityState.data=data;
+    state.betaEnabled=mode[0]==='1';state.zetaEnabled=mode[1]==='1';
+    if($('plantDialog').open)$('plantDialog').close();
+    sitePending=false;
+    render();
+  }catch(error){
+    $('siteState').textContent='Configuration unavailable. Still showing '+siteLabel()+'.';
+    console.error(error);
+  }finally{sitePending=false;siteControls()}
+}
 let sensitivityReady = null;
 const priorPopulateSensitivity = populateReservoirs;
 populateReservoirs = async function(){
@@ -19,6 +61,7 @@ populateReservoirs = async function(){
       const reservoir = state.model?.reservoirs?.find(r=>r.id==='gassum');
       if(!reservoir?.sensitivity) throw Error('Expanded sensitivity results unavailable');
       sensitivityState.data = reservoir.sensitivity;
+      siteCache.set('00',{...reservoir.sensitivity,pressure:reservoir.points.map(p=>p.pressure_bar)});
       return sensitivityState.data;
     });
     await sensitivityReady;
@@ -59,24 +102,44 @@ const priorSensitivitySelect=selectReservoir;
 selectReservoir=function(id){
   const r=state.model.reservoirs.find(r=>r.id===id);
   if(r?.is_sensitivity)r.points.forEach((p,index)=>p.sensitivity_index=index);
+  if(!r?.is_sensitivity){
+    state.betaEnabled=false;state.zetaEnabled=false;
+  }else if(siteCache.size){
+    const mode=sensitivityState.data.mode;
+    state.betaEnabled=mode[0]==='1';state.zetaEnabled=mode[1]==='1';
+  }
   priorSensitivitySelect(id);
+  siteControls();
   if($('sensitivityControls'))$('sensitivityControls').hidden=!r?.is_sensitivity;
   document.querySelectorAll('.percentiles button').forEach(b=>b.disabled=Boolean(r?.is_sensitivity&&sensitivityCase()));
 };
 const priorSensitivityRender=render;
 render=function(){
+  if(state.reservoir?.is_sensitivity){
+    const params=sensitivityCase()?.parameters;
+    state.rate=params?.rate_mt_yr??1;state.duration=params?.injection_years??20;
+    state.betaRate=state.zetaRate=1;
+    els.rate.value=state.rate;els.duration.value=[5,10,20,30,40].indexOf(state.duration);
+    els.duration.setAttribute('aria-valuetext',state.duration+' years');
+    if(!sitePending)$('siteState').textContent=siteLabel()+' · off wells inject zero. Pressure can travel from other wells.';
+  }
   priorSensitivityRender();
   const expanded=state.reservoir?.is_sensitivity,c=expanded?sensitivityCase():null;
   document.querySelectorAll('.percentiles button').forEach(b=>b.disabled=Boolean(c));
   if(!expanded||!sensitivityState.data||!$('sensitivityDescription'))return;
+  $('alphaStatus').textContent=state.year>state.duration?'SHUT':'ACTIVE';
+  if(state.year>state.duration){
+    if(state.betaEnabled)$('betaStatus').textContent='SHUT';
+    if(state.zetaEnabled)$('zetaStatus').textContent='SHUT';
+  }
   $('engineLabel').textContent=c?'OPM Flow · paired parameter experiment':'OPM Flow · expanded 60-run LHS';
   const description=c?`${sensitivityLabels[sensitivityState.parameter]} · ${sensitivityState.level}. Other inputs fixed at the reference setting. Dashed line: reference pressure.`:'Joint uncertainty: geology, fluids, relative permeability, capillary pressure and fault state. P10/P50/P90 are ascending quantiles across 60 runs.';
   $('sensitivityDescription').textContent=description;
   $('envelopeText').textContent=description+' Pressure is relative to each run’s initial state. Regional geothermal and methane-storage operations require separate models.';
   $('legendCaption').textContent=c?`Paired ${sensitivityState.level} · Δp (bar)`:`P${state.percentile} · expanded LHS`;
   $('pressureContext').textContent=c?`Paired ${sensitivityState.level} · year ${state.year}`:`P${state.percentile} · year ${state.year}`;
-  $('rateOutput').textContent=`${c?.parameters.rate_mt_yr??1} Mt/yr`;
-  $('durationOutput').textContent=`${c?.parameters.injection_years??20} yr`;
+  $('rateOutput').textContent=`${state.rate} Mt/yr`;
+  $('durationOutput').textContent=`${state.duration} yr`;
   $('faultCaption').textContent=c?`Fault state: ${c.parameters.fault_state}`:'Expanded LHS includes all three fault states';
   $('maxRate').textContent='Not assessed';
   $('injectionCost').textContent='Not assessed';

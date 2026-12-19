@@ -29,7 +29,7 @@ for(const script of ['app.js','sensitivity.js','economics.js','fixes.js'])vm.run
   assert.deepEqual(state.model.reservoirs.map(r=>r.id),['gassum','karlebo']);
   assert.equal(state.reservoir.id,'gassum','Expanded Gassum sensitivity should be the default dataset');
   assert.equal(state.reservoir.is_sensitivity,true);
-  assert.equal(vm.runInContext('sensitivityState.data.paired.length',context),35);
+  assert.equal(vm.runInContext('sensitivityState.data.paired.length',context),33);
   assert(nodes.get('sensitivityControls'));
   const rows=context.surfaceRows(state.reservoir.points);
   assert.equal(rows.length,49);
@@ -50,6 +50,16 @@ for(const script of ['app.js','sensitivity.js','economics.js','fixes.js'])vm.run
   assert.equal(nodes.get('pressureMap').innerHTML.match(/class="model-cell"/g).length,full.length);
   assert(!nodes.get('pressureMap').innerHTML.includes('inactive-cell'));
   state.layer='pressure';
+  for(const [name,on,mode] of [['beta',true,'10'],['zeta',true,'11'],['beta',false,'01'],['zeta',false,'00']]){
+    await context.switchSites(name,on);
+    assert.equal(vm.runInContext('sensitivityState.data.mode',context),mode);
+    const data=vm.runInContext('sensitivityState.data',context);
+    assert.equal(Object.keys(data.power).length,93);
+    for(const run of data.qa){
+      assert.equal(run.actual_gas_injection_sm3.THORNING>0,mode[0]==='1');
+      assert.equal(run.actual_gas_injection_sm3.VOLDUM>0,mode[1]==='1');
+    }
+  }
   const hobro=rows[33].get(15).point;
   assert.equal(hobro.depth_m,2344);
   assert.equal(hobro.thickness_m,145);
