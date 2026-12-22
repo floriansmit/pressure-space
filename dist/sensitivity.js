@@ -7,7 +7,6 @@ const sensitivityLabels = {
   salinity_mol_kg:'Salinity (mol/kg water)', temperature_c:'Reservoir temperature (°C)',
   irreducible_water:'Irreducible water saturation', gas_endpoint:'Gas relative-permeability endpoint',
   water_exponent:'Water Corey exponent', gas_exponent:'Gas Corey exponent', capillary_pressure_bar:'Capillary pressure scale (bar)',
-  rate_mt_yr:'Alpha injection (Mt/year)', injection_years:'Injection duration (years)',
   fault_state:'Fault state'
 };
 const siteCache=new Map();
@@ -116,10 +115,10 @@ selectReservoir=function(id){
 const priorSensitivityRender=render;
 render=function(){
   if(state.reservoir?.is_sensitivity){
-    const params=sensitivityCase()?.parameters;
-    state.rate=params?.rate_mt_yr??1;state.duration=params?.injection_years??20;
+    const params=sensitivityCase()?.parameters,config=sensitivityState.data?.configuration;
+    state.rate=config?(config.alpha?config.rate:0):(params?.rate_mt_yr??1);state.duration=config?.years??params?.injection_years??20;
     state.betaRate=state.zetaRate=1;
-    els.rate.value=state.rate;els.duration.value=[5,10,20,30,40].indexOf(state.duration);
+    els.rate.value=config?.rate??state.rate;els.duration.value=injectionDurations.indexOf(state.duration);
     els.duration.setAttribute('aria-valuetext',state.duration+' years');
     if(!sitePending)$('siteState').textContent=siteLabel()+' · off wells inject zero. Pressure can travel from other wells.';
   }

@@ -1,0 +1,54 @@
+{
+  "rates_mt_year": [
+    1,
+    2,
+    3
+  ],
+  "injection_years": [
+    20,
+    25,
+    30,
+    35,
+    40
+  ],
+  "geothermal": [
+    false,
+    true
+  ],
+  "mode": "00",
+  "configuration_keys": [
+    "a1-r1p0-d25-b00-g0",
+    "a1-r1p0-d25-b00-g1",
+    "a1-r1p0-d30-b00-g0",
+    "a1-r1p0-d30-b00-g1",
+    "a1-r1p0-d35-b00-g0",
+    "a1-r1p0-d35-b00-g1",
+    "a1-r1p0-d40-b00-g0",
+    "a1-r1p0-d40-b00-g1",
+    "a1-r2p0-d20-b00-g0",
+    "a1-r2p0-d20-b00-g1",
+    "a1-r2p0-d25-b00-g0",
+    "a1-r2p0-d25-b00-g1",
+    "a1-r2p0-d30-b00-g0",
+    "a1-r2p0-d30-b00-g1",
+    "a1-r2p0-d35-b00-g0",
+    "a1-r2p0-d35-b00-g1",
+    "a1-r2p0-d40-b00-g0",
+    "a1-r2p0-d40-b00-g1",
+    "a1-r3p0-d20-b00-g0",
+    "a1-r3p0-d20-b00-g1",
+    "a1-r3p0-d25-b00-g0",
+    "a1-r3p0-d25-b00-g1",
+    "a1-r3p0-d30-b00-g0",
+    "a1-r3p0-d30-b00-g1",
+    "a1-r3p0-d35-b00-g0",
+    "a1-r3p0-d35-b00-g1",
+    "a1-r3p0-d40-b00-g0",
+    "a1-r3p0-d40-b00-g1"
+  ],
+  "elapsed_seconds": 857,
+  "existing_default_configurations": [
+    "a1-r1p0-d20-b00-g0",
+    "a1-r1p0-d20-b00-g1 (published baseline)"
+  ]
+}

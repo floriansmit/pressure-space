@@ -27,7 +27,7 @@ function calculateEconomics(){
   const safeFraction=clamp(.42+.48*geologyScore*pressureFactor,.35,.9);
   const c=economicsCase(), baseRate=Number(c?.parameters?.rate_mt_yr??state.rate), duration=Number(c?.parameters?.injection_years??state.duration);
   const totalRate=baseRate+(reservoir.is_sensitivity&&state.betaEnabled?state.betaRate:0)+(reservoir.is_sensitivity&&state.zetaEnabled?state.zetaRate:0), injectedMt=Math.max(0,totalRate*duration), storedMt=injectedMt*safeFraction;
-  const wells=reservoir.is_sensitivity?1+Number(state.betaEnabled)+Number(state.zetaEnabled):2, capexM=wells*(3.8+.0023*depth);
+  const wells=reservoir.is_sensitivity?Number(state.alphaEnabled!==false)+Number(state.betaEnabled)+Number(state.zetaEnabled):2, capexM=wells*(3.8+.0023*depth);
   const energyKwhPerT=7+4.5*totalRate+8*(economicsState.viscosity-1)+4*(1-geologyScore);
   const powerOpexM=injectedMt*energyKwhPerT*economicsState.electricityPrice/1000;
   const handlingOpexM=storedMt*(3.5+3*(1-geologyScore));
@@ -56,7 +56,7 @@ function plantOptions(keep){
 }
 function openPlant(id){
   const plant=heatPlants().find(p=>p.id===id);
-  if(!plant||!sensitivityState.data?.power||sitePending)return;
+  if(!plant||state.geothermalEnabled===false||!sensitivityState.data?.power||sitePending)return;
   plantId=id;
   $('plantName').textContent=plant.name;
   $('plantContext').textContent=(id==='AAR'?'Modelled doublet':'Hypothetical doublet')+' · Injecting at '+siteLabel();
@@ -106,7 +106,7 @@ $('plantButtons').addEventListener('click',plantClick);
 els.map.addEventListener('click',plantClick);
 els.map.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')plantClick(e)});
 function renderPlantLinks(){
-  $('plantLinks').hidden=!state.reservoir?.is_sensitivity;
+  $('plantLinks').hidden=!state.reservoir?.is_sensitivity||state.geothermalEnabled===false;
   if(!$('plantLinks').hidden&&!$('plantButtons').innerHTML)
     $('plantButtons').innerHTML=heatPlants().map(p=>`<button type="button" data-plant="${p.id}">${p.name}</button>`).join('');
 }

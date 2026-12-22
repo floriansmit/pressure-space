@@ -47,3 +47,8 @@
 #plantDialog #plantRank{color:#e4ecef}
 #siteState{margin:8px 0;line-height:1.5}
 @media(max-width:500px){.plant-filters{grid-template-columns:1fr;gap:8px}#plantStats{gap:6px;padding:9px}#plantStats strong{font-size:13px}}
+/* Explicit Alpha rate choices complement the fine-grained slider. */
+.rate-presets{display:flex;gap:.4rem;margin:.5rem 0 .75rem}
+.rate-presets button{flex:1;padding:.45rem .2rem;border:1px solid #536274;border-radius:.35rem;background:#202b36;color:#d9e2e8;font:inherit;cursor:pointer}
+.rate-presets button[aria-pressed="true"]{border-color:#dec16b;color:#f1d991;background:#35404a}
+.rate-presets button:disabled{opacity:.55;cursor:default}

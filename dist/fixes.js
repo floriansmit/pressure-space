@@ -6,6 +6,6 @@ render=function(){
   const p=state.reservoir?.points?.[state.selectedIndex];
   if(!p)return;
   const pressure=Math.max(0,pressureAt(p));
-  $('injectionCost').textContent=`+${fmt(pressure*.78,0)}%`;
-  $('productionCost').textContent=`+${fmt(pressure*.41,0)}%`;
+  $('injectionCost').textContent=state.reservoir.is_sensitivity&&state.geothermalEnabled===false?'OFF':`+${fmt(pressure*.78,0)}%`;
+  $('productionCost').textContent=state.reservoir.is_sensitivity&&state.geothermalEnabled===false?'OFF':`+${fmt(pressure*.41,0)}%`;
 };

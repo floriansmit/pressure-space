@@ -8,7 +8,7 @@
   <meta name="description" content="Interactive regional pressure-management screening for CO2 storage and geothermal operations.">
   <title>DECODE Pressure Space</title>
   <link rel="stylesheet" href="styles.css?v=0.12.6">
-  <link rel="stylesheet" href="fixes.css?v=plants-20">
+  <link rel="stylesheet" href="fixes.css?v=operations-22">
 </head>
 <body>
   <div class="app-shell">
@@ -27,11 +27,15 @@
 
       <section class="project-card">
         <div class="project-card-top"><span class="project-icon">CO₂</span><div><strong>Storage Alpha</strong><small>Illustrative injection project</small></div><span id="alphaStatus" class="status-badge">ACTIVE</span></div>
+        <label class="field-label"><span>Operate Alpha <input id="alphaToggle" type="checkbox" checked aria-label="Enable Alpha injection"></span></label>
         <label class="range-field"><span>Injection rate <output id="rateOutput">1 Mt/yr</output></span><input id="rateInput" type="range" min="0.2" max="3" step="0.1" value="1"></label>
-        <label class="range-field"><span>Operating duration <output id="durationOutput">20 yr</output></span><input id="durationInput" type="range" min="0" max="4" step="1" value="2" aria-label="OPM injection duration" aria-valuetext="20 years"><span class="duration-scale" aria-hidden="true"><small>5</small><small>10</small><small>20</small><small>30</small><small>40 yr</small></span></label>
+        <div class="rate-presets" role="group" aria-label="Alpha injection rate presets"><button id="alphaRate1" type="button" aria-pressed="true">1 Mt/yr</button><button id="alphaRate2" type="button" aria-pressed="false">2 Mt/yr</button><button id="alphaRate3" type="button" aria-pressed="false">3 Mt/yr</button></div>
+        <label class="range-field"><span>Operating duration <output id="durationOutput">20 yr</output></span><input id="durationInput" type="range" min="0" max="6" step="1" value="2" aria-label="OPM injection duration" aria-valuetext="20 years"><span class="duration-scale" aria-hidden="true"><small>5</small><small>10</small><small>20</small><small>25</small><small>30</small><small>35</small><small>40 yr</small></span></label>
       </section>
 
       <p class="field-help" id="siteState" role="status"></p>
+      <section class="project-card"><label class="field-label"><span>Operate all geothermal plants <input id="geothermalToggle" type="checkbox" checked aria-label="Enable all geothermal plants"></span></label><p class="field-help" id="geothermalState">Four doublets · production and reinjection</p></section>
+      <button id="applyOperations" type="button" class="primary-button" disabled>Apply operating settings</button>
       <section class="project-card beta-card">
         <div class="project-card-top"><span class="project-icon">CO₂</span><div><strong>Storage Beta</strong><small>Switch injection on or off</small></div><label class="toggle"><input aria-label="Enable Beta injection" id="betaToggle" type="checkbox"><span></span></label></div>
         <div class="project-status"><label>Injection rate <select id="betaRate"><option value="1">1 Mt/yr</option><option value="2">2 Mt/yr</option><option value="3">3 Mt/yr</option></select></label><strong id="betaStatus">OFF</strong></div>
@@ -204,7 +208,7 @@
   <dialog id="aboutDialog">
     <form method="dialog"><button class="dialog-close" aria-label="Close">×</button></form>
     <p class="eyebrow">Scientific boundary</p><h2>What this MVP can and cannot answer</h2>
-    <p>The Gassum view uses 60 joint LHS and 33 reference or paired OPM runs for each of four Beta and Zeta settings. Alpha stays on. Each configuration includes four geothermal doublets. Plants B, C and D are hypothetical.</p>
+    <p>The default Gassum view uses 60 joint LHS and 33 reference or paired OPM runs for each of four Beta and Zeta settings. Alpha rate, on/off state and duration can be changed independently. All four geothermal doublets can be switched off together; both production and reinjection are then zero. New operating configurations use 60 LHS and 29 paired/reference runs, with operating parameters controlled by the sliders. Plants B, C and D are hypothetical.</p>
     <p>All 29 supplied fault traces are represented as one vertical transmissibility set through the six Gassum layers. Storage Alpha, Beta and Zeta are screening placements rather than optimized or permit-ready well locations; the switches select simulated schedules.</p>
     <p>The OPM ensemble uses the mapped Gassum–Vinding structure, a well-calibrated sand porosity depth trend, the observed porosity–permeability transform, and spatial net-to-gross. It remains a visualization proof of concept and regional screening model—not a history-matched pressure-capacity or permitting model. The displayed pressure constraint is user configured and illustrative, not a calibrated fracture-pressure, fault-reactivation or induced-seismicity threshold.</p>
     <p>The ensemble varies porosity, permeability, gross thickness and shared fault transmissibility, but it is not a comprehensive uncertainty study. Relative-permeability and capillary-pressure sensitivity, structural uncertainty, aquifer-strength sensitivity, fault-specific properties, PVT uncertainty, coupled geomechanics and well-performance uncertainty have not been evaluated. Results must not be interpreted as available storage capacity, a safe injection envelope or a forecast. Decisions require calibrated models, monitoring data and qualified reservoir and geomechanics review.</p>
@@ -269,9 +273,10 @@
     <form method="dialog"><button class="primary-button">Close</button></form>
   </dialog>
 
-  <script src="app.js?v=plants-20"></script>
-  <script src="sensitivity.js?v=20"></script>
-  <script src="economics.js?v=plants-20"></script>
-  <script src="fixes.js?v=plants-20"></script>
+  <script src="app.js?v=operations-22"></script>
+  <script src="sensitivity.js?v=operations-22"></script>
+  <script src="operations.js?v=22"></script>
+  <script src="economics.js?v=operations-21"></script>
+  <script src="fixes.js?v=operations-21"></script>
 </body>
 </html>

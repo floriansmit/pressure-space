@@ -146,6 +146,24 @@ python3 run_interference_scenarios.py
 
 ## Run locally
 
+For editable Alpha injection rate, on/off state and duration, and an all-geothermal
+off switch backed by exact LHS simulations, run:
+
+```powershell
+python opm/serve_operating_scenarios.py --port 4177 --workers 8
+```
+
+Open http://127.0.0.1:4177/, choose operating settings and click **Apply operating
+settings**. Cached combinations load immediately; new ones run OPM locally with
+progress reporting. Geothermal off means zero production and reinjection at all
+four plants. See [operating controls](opm/OPERATING_CONTROLS.md).
+
+The operating catalogue covers **1, 2 and 3 Mt/year** for **20, 25, 30, 35 and
+40 years**, with geothermal plants on and off and Beta/Zeta off. Each setting
+has directly simulated 60-run LHS pressure quantiles. The 285 bar well-pressure
+limit may curtail delivery; recorded Alpha injection totals are shown in the
+app. Use the rate preset buttons, duration slider and **Apply operating settings**.
+
 From the repository root:
 
 ```powershell
