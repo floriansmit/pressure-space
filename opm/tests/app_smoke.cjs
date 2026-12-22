@@ -79,10 +79,9 @@ for(const script of ['app.js','sensitivity.js','operations.js','economics.js','f
   for(const year of [0,1,12,20,45,60])assert(Number.isFinite(context.pressureAt(state.reservoir.points[Math.min(100,state.reservoir.points.length-1)],year)));
   assert.equal(nodes.get('rateInput').disabled,false);
   assert.equal(nodes.get('durationInput').disabled,false);
-  assert.equal(nodes.get('alphaRate3').disabled,false);
   const savedPressure=state.reservoir.points[500].pressure_bar;
-  nodes.get('alphaRate3').listeners.click[0]();
-  assert.equal(nodes.get('alphaRate3').attributes['aria-pressed'],'true');
+  nodes.get('rateInput').value='3';
+  for(const listener of nodes.get('rateInput').listeners.change)listener({target:nodes.get('rateInput')});
   context.stageOperation({years:35});
   assert.equal(nodes.get('durationInput').value,5);
   assert.equal(nodes.get('rateInput').value,3);

@@ -28,10 +28,6 @@ siteControls=function(){
   $('alphaToggle').checked=c.alpha;$('geothermalToggle').checked=c.geothermal;
   $('alphaToggle').disabled=$('geothermalToggle').disabled=sitePending||!active;
   $('applyOperations').disabled=sitePending||!active||!operationDraft;
-  for(const rate of [1,2,3]){
-    $('alphaRate'+rate).disabled=sitePending||!active;
-    $('alphaRate'+rate).setAttribute('aria-pressed',String(c.rate===rate));
-  }
   els.reservoir.disabled=sitePending;
   $('siteState').hidden=!active;
 };
@@ -110,7 +106,6 @@ els.duration.addEventListener('change',e=>stageOperation({years:injectionDuratio
 $('alphaToggle').addEventListener('change',e=>stageOperation({alpha:e.target.checked}));
 $('geothermalToggle').addEventListener('change',e=>stageOperation({geothermal:e.target.checked}));
 $('applyOperations').addEventListener('click',()=>setAlphaOperation({}));
-for(const rate of [1,2,3])$('alphaRate'+rate).addEventListener('click',()=>stageOperation({rate}));
 const heatPlantsBeforeOperations=heatPlants;
 heatPlants=function(){return state.reservoir?.is_sensitivity&&!operatingConfiguration().geothermal?[]:heatPlantsBeforeOperations()};
 const projectsBeforeOperations=renderProjects;
